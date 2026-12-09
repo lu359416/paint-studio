@@ -90,7 +90,7 @@
       </div>
     </div>
 
-    <!-- 右側：多人協作與匯出 -->
+    <!-- 右側：多人協作、競賽模式與匯出 -->
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
       <button type="button" id="btnOpenCollab" class="px-2.5 sm:px-3 py-1.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs sm:text-sm font-medium flex items-center gap-2 transition shadow-2xs cursor-pointer">
         <span id="collabStatusDot" class="w-2 h-2 rounded-full bg-stone-400"></span>
@@ -141,6 +141,23 @@
 
       <!-- 訊息提示浮層 -->
       <div id="toastContainer" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-2"></div>
+
+      <!-- 競賽模式頂部即時戰況計時橫幅 -->
+      <div id="battleHudBanner" class="hidden absolute top-3 right-16 z-20 bg-stone-900/92 backdrop-blur-md text-white px-4 py-2 rounded-2xl shadow-lg border border-amber-500/40 flex items-center gap-3.5">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+          <span class="text-[11px] font-bold text-amber-400 tracking-wide">限時競賽中</span>
+        </div>
+        <div class="h-4 w-px bg-stone-700"></div>
+        <div class="text-sm font-mono font-bold text-white" id="battleTimerDisplay">03:00</div>
+        <div class="h-4 w-px bg-stone-700"></div>
+        <div class="text-xs text-stone-200">
+          目前品質分：<span id="battleLiveScoreDisplay" class="font-bold text-emerald-400">0</span> 分
+        </div>
+        <button type="button" id="btnFinishBattleEarly" class="ml-1 px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold transition cursor-pointer">
+          提前交卷
+        </button>
+      </div>
 
       <!-- 左上角：操作模式切換與邊界輔助開關 -->
       <div class="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-2 max-w-[calc(100%-64px)]">
@@ -506,6 +523,29 @@
             </button>
           </div>
 
+          <!-- 競賽模式啟動控制區 -->
+          <div class="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                </svg>
+                <span class="text-xs font-bold text-amber-900">限時手繪評分競賽（獨立比拼誰畫得更好）</span>
+              </div>
+              <select id="battleDurationSelect" class="text-xs font-semibold bg-white border border-amber-300 rounded-lg px-2 py-1 text-amber-900 focus:outline-none">
+                <option value="90">1 分 30 秒</option>
+                <option value="180" selected>3 分鐘</option>
+                <option value="300">5 分鐘</option>
+              </select>
+            </div>
+            <p class="text-[11px] text-stone-600 leading-relaxed">
+              開始後雙方各自獨立塗色（不互相干擾），系統依<strong>「完成度 65% + 精準不溢色 35%」</strong>即時計算畫作總分！
+            </p>
+            <button type="button" id="btnStartBattleMode" class="w-full py-2 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+              發起全員限時競賽！
+            </button>
+          </div>
+
           <div>
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-semibold text-stone-600">目前在線畫家</span>
@@ -518,6 +558,42 @@
             離開協作畫室
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 3：競賽模式結算排行榜與作品賞析 -->
+  <div id="battleResultModal" class="hidden fixed inset-0 z-50 bg-stone-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-amber-200">
+      <div class="px-6 py-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-md">Competition Results</span>
+          <h2 class="text-lg font-bold mt-1">限時數字油畫大賽 · 成績結算榜</h2>
+        </div>
+        <button type="button" id="btnCloseBattleResult" class="p-2 rounded-full hover:bg-white/20 text-white transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5">
+        <div id="battleWinnerBanner" class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-2xl font-bold shadow-sm shrink-0">🏆</div>
+          <div>
+            <p class="text-xs font-bold text-amber-800">本場最佳畫師冠軍</p>
+            <h3 id="battleWinnerName" class="text-base font-bold text-stone-900 mt-0.5">計算中...</h3>
+            <p id="battleWinnerDesc" class="text-xs text-stone-600 mt-0.5">綜合完成率與無溢色精準度最高</p>
+          </div>
+        </div>
+
+        <div id="battleRankingsContainer" class="space-y-3"></div>
+      </div>
+
+      <div class="px-6 py-3.5 bg-stone-50 border-t border-stone-200 flex items-center justify-end gap-2">
+        <button type="button" id="btnReturnFreeCoop" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-white text-xs font-semibold transition cursor-pointer">
+          返回自由合作模式
+        </button>
       </div>
     </div>
   </div>
@@ -2704,29 +2780,29 @@
         paintLayerCtx.drawImage(strokeBufferCanvas, 0, 0);
         strokeBufferCtx.clearRect(0, 0, appState.artwork.width, appState.artwork.height);
       }
-
-      evaluateDirtyPolygonsCompletion();
-      requestDisplayRender();
-
-      // 廣播完整連續筆觸給線上協作夥伴
+      // 廣播完整連續筆觸給線上協作夥伴（競賽模式下各自獨立作畫不互相覆蓋畫布）
       if (collabState.roomCode && appState.currentStrokePoints.length > 0 && appState.artwork) {
-        const colorHex = appState.artwork.palette[appState.selectedColorIndex]?.hex || '#d97706';
-        const strokePayload = {
-          id: `${collabState.sessionId}_${Date.now()}`,
-          senderId: collabState.sessionId,
-          points: appState.currentStrokePoints,
-          size: appState.brush.size,
-          colorHex,
-          opacity: appState.brush.opacity,
-          bristle: appState.brush.bristle,
-          preset: appState.brush.preset,
-          isEraser: appState.isEraser,
-          isClipped: appState.clipToPolygon,
-          targetColorIndex: appState.selectedColorIndex
-        };
-        collabState.historyStrokes.push(strokePayload);
-        if (collabState.historyStrokes.length > 400) collabState.historyStrokes.shift();
-        broadcastNewStroke(strokePayload);
+        if (battleState.active) {
+          syncMyBattleProgress();
+        } else {
+          const colorHex = appState.artwork.palette[appState.selectedColorIndex]?.hex || '#d97706';
+          const strokePayload = {
+            id: `${collabState.sessionId}_${Date.now()}`,
+            senderId: collabState.sessionId,
+            points: appState.currentStrokePoints,
+            size: appState.brush.size,
+            colorHex,
+            opacity: appState.brush.opacity,
+            bristle: appState.brush.bristle,
+            preset: appState.brush.preset,
+            isEraser: appState.isEraser,
+            isClipped: appState.clipToPolygon,
+            targetColorIndex: appState.selectedColorIndex
+          };
+          collabState.historyStrokes.push(strokePayload);
+          if (collabState.historyStrokes.length > 400) collabState.historyStrokes.shift();
+          broadcastNewStroke(strokePayload);
+        }
       }
       appState.currentStrokePoints = [];
     }
@@ -3272,9 +3348,18 @@
         collabState.players[msg.senderId].updatedAt = Date.now();
         renderRemoteCursors();
       } else if (msg.type === 'new_stroke') {
-        collabState.historyStrokes.push(msg.stroke);
-        if (collabState.historyStrokes.length > 400) collabState.historyStrokes.shift();
-        replayRemoteStroke(msg.stroke);
+        if (!battleState.active) {
+          collabState.historyStrokes.push(msg.stroke);
+          if (collabState.historyStrokes.length > 400) collabState.historyStrokes.shift();
+          replayRemoteStroke(msg.stroke);
+        }
+      } else if (msg.type === 'battle_start') {
+        beginLocalBattleSession(msg.durationSec, msg.endTime, false);
+      } else if (msg.type === 'battle_score_update') {
+        battleState.submissions[msg.senderId] = msg.submission;
+        if (battleState.finished) renderBattleResultModal();
+      } else if (msg.type === 'battle_end_early') {
+        concludeBattleSession(false);
       } else if (msg.type === 'full_room_sync') {
         if (msg.players) {
           Object.assign(collabState.players, msg.players);
@@ -3550,6 +3635,246 @@
 
     window.addEventListener('beforeunload', () => {
       cleanupRoomChannels();
+    });
+
+    // ==========================================
+    // 8.5 限時數字油畫競賽與作品品質自動評分引擎
+    // ==========================================
+    const battleState = {
+      active: false,
+      finished: false,
+      endTime: 0,
+      timerInterval: null,
+      submissions: {}
+    };
+
+    function evaluatePaintingQualityScore() {
+      const art = appState.artwork;
+      if (!art || !appState.collisionPixelBuffer) {
+        return { totalScore: 0, accuracyPct: 0, cleanPct: 100, completionPct: 0 };
+      }
+
+      const W = art.width, H = art.height;
+      const paintData = paintLayerCtx.getImageData(0, 0, W, H).data;
+      const colBuf = appState.collisionPixelBuffer;
+      const polys = art.polygons;
+
+      let totalCanvasPolyPixels = 0;
+      let correctColoredPixels = 0;
+      let paintedPixels = 0;
+      let spilloverOrWrongPixels = 0;
+
+      for (let i = 0; i < W * H; i++) {
+        const polyIdx = colBuf[i];
+        const alpha = paintData[i * 4 + 3];
+        if (polyIdx >= 0) totalCanvasPolyPixels++;
+
+        if (alpha >= 45) {
+          paintedPixels++;
+          if (polyIdx < 0) {
+            spilloverOrWrongPixels++;
+          } else {
+            const targetRgb = art.palette[polys[polyIdx].colorIndex]?.rgb;
+            if (targetRgb) {
+              const dr = paintData[i * 4] - targetRgb[0];
+              const dg = paintData[i * 4 + 1] - targetRgb[1];
+              const db = paintData[i * 4 + 2] - targetRgb[2];
+              if (dr * dr + dg * dg + db * db <= 6800) {
+                correctColoredPixels++;
+              } else {
+                spilloverOrWrongPixels++;
+              }
+            }
+          }
+        }
+      }
+
+      const completionPct = totalCanvasPolyPixels > 0
+        ? Math.min(100, (correctColoredPixels / totalCanvasPolyPixels) * 100)
+        : 0;
+      const cleanPct = paintedPixels > 0
+        ? Math.max(0, 100 - (spilloverOrWrongPixels / paintedPixels) * 100)
+        : 100;
+
+      // 總分公式：完成覆蓋率佔 65%，不塗出界/不塗錯色精準度佔 35%
+      const rawScore = paintedPixels === 0
+        ? 0
+        : (completionPct * 0.65) + (cleanPct * 0.35);
+
+      return {
+        totalScore: Number(rawScore.toFixed(1)),
+        completionPct: Math.round(completionPct),
+        cleanPct: Math.round(cleanPct)
+      };
+    }
+
+    function captureThumbnailDataUrl() {
+      const art = appState.artwork;
+      if (!art) return '';
+      const thumb = document.createElement('canvas');
+      const scale = Math.min(1, 240 / Math.max(art.width, art.height));
+      thumb.width = Math.round(art.width * scale);
+      thumb.height = Math.round(art.height * scale);
+      const tCtx = thumb.getContext('2d');
+      tCtx.fillStyle = '#ffffff';
+      tCtx.fillRect(0, 0, thumb.width, thumb.height);
+      tCtx.drawImage(paintLayerCanvas, 0, 0, thumb.width, thumb.height);
+      tCtx.globalAlpha = 0.25;
+      tCtx.drawImage(wireframeCacheCanvas, 0, 0, thumb.width, thumb.height);
+      return thumb.toDataURL('image/jpeg', 0.82);
+    }
+
+    function syncMyBattleProgress(includeThumb = false) {
+      if (!appState.artwork) return;
+      const metrics = evaluatePaintingQualityScore();
+      document.getElementById('battleLiveScoreDisplay').textContent = metrics.totalScore;
+
+      const sub = {
+        id: collabState.sessionId,
+        name: collabState.playerName,
+        color: collabState.playerColor,
+        score: metrics.totalScore,
+        completionPct: metrics.completionPct,
+        cleanPct: metrics.cleanPct,
+        thumbUrl: includeThumb ? captureThumbnailDataUrl() : (battleState.submissions[collabState.sessionId]?.thumbUrl || '')
+      };
+      battleState.submissions[collabState.sessionId] = sub;
+
+      if (collabState.roomCode) {
+        sendCollabMessage({
+          type: 'battle_score_update',
+          senderId: collabState.sessionId,
+          submission: sub
+        });
+      }
+    }
+
+    function beginLocalBattleSession(durationSec, endTime, shouldBroadcast) {
+      if (!appState.artwork) return;
+      if (battleState.timerInterval) clearInterval(battleState.timerInterval);
+
+      // 清空畫布讓所有人從同一起跑線獨立塗色
+      paintLayerCtx.clearRect(0, 0, appState.artwork.width, appState.artwork.height);
+      appState.artwork.polygons.forEach(p => { p.completed = false; });
+      appState.undoStack = [];
+      rebuildDynamicOverlayCaches();
+      updateProgressAndPaletteUI();
+      requestDisplayRender();
+
+      battleState.active = true;
+      battleState.finished = false;
+      battleState.endTime = endTime;
+      battleState.submissions = {};
+
+      collabModal.classList.add('hidden');
+      document.getElementById('battleResultModal').classList.add('hidden');
+      document.getElementById('battleHudBanner').classList.remove('hidden');
+
+      syncMyBattleProgress(true);
+      showToast('競賽開始！看誰塗得又快又準、不塗出界！', 'success');
+
+      if (shouldBroadcast && collabState.roomCode) {
+        sendCollabMessage({
+          type: 'battle_start',
+          senderId: collabState.sessionId,
+          durationSec,
+          endTime
+        });
+      }
+
+      battleState.timerInterval = setInterval(() => {
+        const remMs = Math.max(0, battleState.endTime - Date.now());
+        const sec = Math.ceil(remMs / 1000);
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const ss = String(sec % 60).padStart(2, '0');
+        document.getElementById('battleTimerDisplay').textContent = `${mm}:${ss}`;
+
+        if (sec % 4 === 0) syncMyBattleProgress(false);
+
+        if (remMs <= 0) {
+          concludeBattleSession(false);
+        }
+      }, 500);
+    }
+
+    function concludeBattleSession(broadcastEarly) {
+      if (battleState.timerInterval) {
+        clearInterval(battleState.timerInterval);
+        battleState.timerInterval = null;
+      }
+      battleState.active = false;
+      battleState.finished = true;
+      document.getElementById('battleHudBanner').classList.add('hidden');
+
+      syncMyBattleProgress(true);
+      if (broadcastEarly && collabState.roomCode) {
+        sendCollabMessage({ type: 'battle_end_early', senderId: collabState.sessionId });
+      }
+
+      renderBattleResultModal();
+      document.getElementById('battleResultModal').classList.remove('hidden');
+    }
+
+    function renderBattleResultModal() {
+      const container = document.getElementById('battleRankingsContainer');
+      container.innerHTML = '';
+
+      const list = Object.values(battleState.submissions).sort((a, b) => b.score - a.score);
+      if (list.length === 0) return;
+
+      const winner = list[0];
+      document.getElementById('battleWinnerName').textContent = `${winner.name}（綜合品質分 ${winner.score} 分）`;
+      document.getElementById('battleWinnerDesc').textContent = `完成度 ${winner.completionPct}% ｜ 無溢色精準度 ${winner.cleanPct}%`;
+
+      list.forEach((item, idx) => {
+        const rankBadge = idx === 0 ? '🥇 第 1 名' : idx === 1 ? '🥈 第 2 名' : `第 ${idx + 1} 名`;
+        const card = document.createElement('div');
+        card.className = `p-3.5 rounded-2xl border flex items-center gap-4 ${
+          idx === 0 ? 'bg-amber-50/70 border-amber-300 shadow-xs' : 'bg-stone-50 border-stone-200'
+        }`;
+        card.innerHTML = `
+          <img src="${item.thumbUrl || captureThumbnailDataUrl()}" alt="${item.name}" class="w-20 h-20 rounded-xl object-cover border border-stone-200 bg-white shrink-0" />
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-white border border-stone-200 text-stone-800 shrink-0">${rankBadge}</span>
+                <span class="font-bold text-sm text-stone-900 truncate">${item.name}</span>
+              </div>
+              <span class="text-base font-extrabold text-amber-700 shrink-0">${item.score} 分</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-2 text-xs text-stone-600">
+              <div class="bg-white px-2.5 py-1.5 rounded-lg border border-stone-200/70">
+                填色完成度：<strong class="text-stone-800">${item.completionPct}%</strong>
+              </div>
+              <div class="bg-white px-2.5 py-1.5 rounded-lg border border-stone-200/70">
+                乾淨不溢色：<strong class="text-emerald-700">${item.cleanPct}%</strong>
+              </div>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById('btnStartBattleMode').addEventListener('click', () => {
+      const durationSec = Number(document.getElementById('battleDurationSelect').value) || 180;
+      const endTime = Date.now() + durationSec * 1000;
+      beginLocalBattleSession(durationSec, endTime, true);
+    });
+
+    document.getElementById('btnFinishBattleEarly').addEventListener('click', () => {
+      concludeBattleSession(true);
+    });
+
+    document.getElementById('btnCloseBattleResult').addEventListener('click', () => {
+      document.getElementById('battleResultModal').classList.add('hidden');
+      battleState.finished = false;
+    });
+
+    document.getElementById('btnReturnFreeCoop').addEventListener('click', () => {
+      document.getElementById('battleResultModal').classList.add('hidden');
+      battleState.finished = false;
+      showToast('已恢復自由合作繪畫模式');
     });
 
     // ==========================================
