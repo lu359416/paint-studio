@@ -81,9 +81,9 @@
       <div class="hidden md:block">
         <div class="flex items-center gap-1.5">
           <h1 class="text-sm font-bold tracking-tight text-stone-800 leading-none">色塊時光</h1>
-          <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold leading-none">v2.7</span>
+          <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold leading-none">v4.2</span>
         </div>
-        <p class="text-[11px] text-stone-500 mt-0.5">擬真厚塗油畫 · 物理混色與烘乾</p>
+        <p class="text-[11px] text-stone-500 mt-0.5">真實筆形浮雕 · 洗筆水杯 · 局部吹乾</p>
       </div>
       <button type="button" id="btnOpenGallery" class="ml-0.5 sm:ml-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs sm:text-sm font-medium flex items-center gap-1 sm:gap-1.5 transition cursor-pointer shrink-0">
         <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -95,9 +95,9 @@
     </div>
 
     <!-- 中間：整體完成進度條 -->
-    <div class="flex-1 max-w-xs mx-2 sm:mx-6 flex flex-col justify-center min-w-[76px]">
+    <div class="flex-1 max-w-xs mx-2 sm:mx-5 flex flex-col justify-center min-w-[70px]">
       <div class="flex items-center justify-between text-[10px] sm:text-xs font-medium text-stone-600 mb-0.5 sm:mb-1">
-        <span id="artworkTitle" class="truncate max-w-[95px] sm:max-w-[200px]">午後窗邊的花束</span>
+        <span id="artworkTitle" class="truncate max-w-[90px] sm:max-w-[190px]">午後窗邊的花束</span>
         <span id="progressText" class="font-bold text-amber-700 ml-1">0%</span>
       </div>
       <div class="w-full h-1.5 sm:h-2 bg-stone-200 rounded-full overflow-hidden">
@@ -105,12 +105,28 @@
       </div>
     </div>
 
-    <!-- 右側：多人協作、競賽模式與匯出 -->
-    <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-      <button type="button" id="btnOpenCollab" class="px-2 sm:px-3 py-1.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition shadow-2xs cursor-pointer">
+    <!-- 右側：展示回放、設定、多人安全連線與匯出 -->
+    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <button type="button" id="btnOpenShowcase" title="美術館展示與繪畫過程重播" class="px-2 sm:px-2.5 py-1.5 rounded-xl border border-amber-200 bg-amber-50/90 hover:bg-amber-100 text-amber-900 text-xs font-semibold flex items-center gap-1 transition cursor-pointer">
+        <svg class="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="hidden md:inline">展示 / 回放</span>
+      </button>
+
+      <button type="button" id="btnOpenSettings" title="畫室偏好與手感設定" class="px-2 sm:px-2.5 py-1.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-medium flex items-center gap-1 transition cursor-pointer">
+        <svg class="w-3.5 h-3.5 text-stone-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="hidden sm:inline">設定</span>
+      </button>
+
+      <button type="button" id="btnOpenCollab" class="px-2 sm:px-2.5 py-1.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-medium flex items-center gap-1.5 transition shadow-2xs cursor-pointer">
         <span id="collabStatusDot" class="w-2 h-2 rounded-full bg-stone-400"></span>
-        <span id="collabBtnLabel" class="hidden sm:inline">單人模式</span>
-        <span id="collabCountBadge" class="px-1.5 py-0.5 text-[10px] sm:text-[11px] rounded-md bg-stone-100 text-stone-600 font-semibold">1人</span>
+        <span id="collabBtnLabel" class="hidden lg:inline">安全連線</span>
+        <span id="collabCountBadge" class="px-1.5 py-0.5 text-[10px] rounded-md bg-stone-100 text-stone-600 font-semibold">1人</span>
       </button>
 
       <button type="button" id="btnExport" title="匯出完成作品 (PNG)" class="p-1.5 sm:p-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-white transition shadow-2xs cursor-pointer">
@@ -128,9 +144,13 @@
     <div id="canvasContainer" class="relative flex-1 min-h-0 w-full h-full overflow-hidden cursor-none">
       <canvas id="paintCanvas" class="block w-full h-full"></canvas>
 
-      <!-- 擬真立體畫筆與刷毛足跡游標跟隨器 -->
+      <!-- 擬真立體畫筆與真實筆頭形狀跟隨器 -->
       <div id="brushCursorContainer" class="pointer-events-none fixed z-20 hidden" style="left: 0; top: 0;">
-        <div id="brushFootprintPreview" class="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-stone-800/80 bg-white/15 shadow-2xs"></div>
+        <svg id="brushShapeOutlineSvg" class="absolute -translate-x-1/2 -translate-y-1/2 overflow-visible" width="32" height="32" viewBox="-50 -50 100 100">
+          <g id="brushShapeOutlineGroup">
+            <rect x="-14" y="-44" width="28" height="88" rx="4" transform="rotate(-33)" fill="rgba(255,255,255,0.14)" stroke="rgba(41,37,36,0.85)" stroke-width="4" />
+          </g>
+        </svg>
         <svg id="painterBrushSvg" class="w-11 h-11 -mt-11 ml-0 drop-shadow-md overflow-visible" viewBox="0 0 48 48" fill="none">
           <path d="M2 46 C2 41, 5 35, 11 32 L16 37 C13 43, 7 46, 2 46 Z" fill="#292524" />
           <path id="brushTipPigment" d="M2 46 C3 43, 6 39, 9 37 L11 39 C9 42, 5 45, 2 46 Z" fill="#d97706" />
@@ -149,6 +169,14 @@
             </linearGradient>
           </defs>
         </svg>
+      </div>
+
+      <!-- Alt + 拖曳調整筆刷預覽浮層 -->
+      <div id="altAdjustHud" class="hidden pointer-events-none fixed z-30 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-2">
+        <div id="altAdjustCircle" class="rounded-full border-2 border-amber-500 bg-amber-500/15 shadow-lg transition-none" style="width: 40px; height: 40px;"></div>
+        <div id="altAdjustLabel" class="px-3 py-1 rounded-full bg-stone-900/90 text-white text-xs font-mono font-bold shadow-md whitespace-nowrap">
+          粗細 22px · 厚度 120%
+        </div>
       </div>
 
       <!-- 其他線上協作玩家的即時游標容器 -->
@@ -183,7 +211,7 @@
             </svg>
             <span>塗鴉</span>
           </button>
-          <button type="button" id="btnModePan" title="或雙指捏合縮放拖曳畫布" class="px-2 sm:px-2.5 py-1 rounded-lg text-stone-600 hover:bg-stone-100 text-[11px] sm:text-xs font-medium flex items-center gap-1 transition cursor-pointer">
+          <button type="button" id="btnModePan" title="或按住滑鼠中鍵 / 空白鍵 / 雙指拖曳畫布" class="px-2 sm:px-2.5 py-1 rounded-lg text-stone-600 hover:bg-stone-100 text-[11px] sm:text-xs font-medium flex items-center gap-1 transition cursor-pointer">
             <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11" />
             </svg>
@@ -247,18 +275,21 @@
       </div>
 
       <!-- 全部完成慶祝橫幅 -->
-      <div id="completionBanner" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-20 bg-white/95 backdrop-blur-md border border-emerald-200 shadow-lg rounded-2xl px-5 py-3 flex items-center gap-4 max-w-[92vw]">
+      <div id="completionBanner" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-20 bg-white/95 backdrop-blur-md border border-emerald-200 shadow-lg rounded-2xl px-4 py-3 flex items-center gap-3 max-w-[94vw]">
         <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
           </svg>
         </div>
-        <div>
-          <h3 class="text-sm font-bold text-stone-800">手繪作品大功告成！</h3>
-          <p class="text-xs text-stone-500">所有色塊均已塗色完畢，快保存你的專屬畫作。</p>
+        <div class="min-w-0">
+          <h3 class="text-sm font-bold text-stone-800 truncate">手繪作品大功告成！</h3>
+          <p class="text-xs text-stone-500 truncate">打開美術館展示框或重播繪畫過程！</p>
         </div>
-        <button type="button" id="btnBannerDownload" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0 transition cursor-pointer">
-          下載 PNG
+        <button type="button" id="btnBannerShowcase" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shrink-0 transition cursor-pointer">
+          展示 / 回放
+        </button>
+        <button type="button" id="btnBannerDownload" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0 transition cursor-pointer">
+          下載
         </button>
       </div>
     </div>
@@ -266,27 +297,39 @@
     <!-- 底部筆刷工具列與色票盤 -->
     <footer class="bg-white border-t border-stone-200 px-2.5 sm:px-3 pt-1.5 sm:py-2 safe-bottom z-20 shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.03)] relative">
       
-      <!-- 展開式擬真筆刷參數微調面板 -->
-      <div id="brushPopover" class="hidden absolute bottom-full left-2 right-2 sm:right-auto sm:left-3 mb-2 sm:w-[370px] bg-white/98 backdrop-blur-md border border-stone-200 rounded-2xl shadow-xl p-3.5 sm:p-4 z-30 space-y-3">
+      <!-- 展開式擬真筆刷參數與即時小圖預覽面板 -->
+      <div id="brushPopover" class="hidden absolute bottom-full left-2 right-2 sm:right-auto sm:left-3 mb-2 sm:w-[400px] max-h-[76vh] overflow-y-auto bg-white/98 backdrop-blur-md border border-stone-200 rounded-2xl shadow-xl p-3.5 sm:p-4 z-30 space-y-3">
         <div class="flex items-center justify-between border-b border-stone-100 pb-2">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-amber-600"></span>
-            <h3 class="text-xs font-bold text-stone-800">擬真油畫筆刷與肌理調節</h3>
+            <h3 class="text-xs font-bold text-stone-800">擬真油畫筆刷與即時形狀預覽</h3>
           </div>
           <button type="button" id="btnCloseBrushPopover" class="p-1 rounded-lg hover:bg-stone-100 text-stone-400 hover:text-stone-600 cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
 
+        <!-- 即時筆頭形狀與厚塗筆觸小圖預覽窗 -->
+        <div class="grid grid-cols-2 gap-2.5 bg-stone-100/90 p-2.5 rounded-xl border border-stone-200/80">
+          <div class="flex flex-col items-center">
+            <span class="text-[10px] font-bold text-stone-500 mb-1">筆頭真實切面形狀</span>
+            <canvas id="brushTipPreviewCanvas" width="110" height="72" class="w-full h-[72px] rounded-lg bg-white border border-stone-200 shadow-2xs"></canvas>
+          </div>
+          <div class="flex flex-col items-center">
+            <span class="text-[10px] font-bold text-stone-500 mb-1">立體厚塗筆觸預覽</span>
+            <canvas id="brushStrokePreviewCanvas" width="150" height="72" class="w-full h-[72px] rounded-lg bg-[#faf8f5] border border-stone-200 shadow-2xs"></canvas>
+          </div>
+        </div>
+
         <div>
-          <label class="block text-[11px] font-semibold text-stone-500 mb-1.5">選擇專業筆頭形狀與油畫肌理（參考 ArtRage / Procreate）</label>
+          <label class="block text-[11px] font-semibold text-stone-500 mb-1.5">選擇專業筆頭形狀（3D 高度場完全貼合筆頭輪廓）</label>
           <div class="grid grid-cols-2 gap-1.5" id="brushPresetGrid">
             <button type="button" data-preset="impasto" class="brush-preset-btn px-2.5 py-2 rounded-xl border border-amber-500 bg-amber-50/80 text-left transition cursor-pointer">
               <div class="text-xs font-bold text-amber-900 flex items-center justify-between">
                 <span>斜角油畫刮刀</span>
                 <span class="text-[9px] px-1 py-0.2 rounded bg-amber-200/80 text-amber-900">平刃厚塗</span>
               </div>
-              <div class="text-[10px] text-stone-500">斜切金屬長刃 · 刀鋒推出濃厚油彩脊線</div>
+              <div class="text-[10px] text-stone-500">斜切金屬長刃 · 刀鋒推出厚油彩脊線</div>
             </button>
             <button type="button" data-preset="fan" class="brush-preset-btn px-2.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-left transition cursor-pointer">
               <div class="text-xs font-bold text-stone-800 flex items-center justify-between">
@@ -310,33 +353,60 @@
           </div>
         </div>
 
-        <div>
-          <div class="flex justify-between text-[11px] font-medium text-stone-700 mb-1">
-            <span>筆刷粗細 (支援橡皮擦)</span>
-            <span id="brushSizeLabel" class="font-bold text-amber-700">22 px</span>
+        <div class="grid grid-cols-2 gap-3 pt-1 border-t border-stone-100">
+          <div>
+            <div class="flex justify-between text-[11px] font-medium text-stone-700 mb-1">
+              <span>筆刷粗細</span>
+              <span id="brushSizeLabel" class="font-bold text-amber-700">22 px</span>
+            </div>
+            <input type="range" id="sliderBrushSize" min="2" max="60" value="22" class="w-full accent-amber-600 cursor-pointer" />
           </div>
-          <input type="range" id="sliderBrushSize" min="1" max="60" value="22" class="w-full accent-amber-600 cursor-pointer" />
+          <div>
+            <div class="flex justify-between text-[11px] font-medium text-stone-700 mb-1">
+              <span>厚塗立體高度</span>
+              <span id="brushImpastoLabel" class="font-bold text-amber-700">120%</span>
+            </div>
+            <input type="range" id="sliderBrushImpasto" min="30" max="220" value="120" class="w-full accent-amber-600 cursor-pointer" />
+          </div>
         </div>
 
-        <div>
-          <div class="flex justify-between text-[11px] font-medium text-stone-700 mb-1">
-            <span>顏料濃度 / 流量 (Opacity)</span>
-            <span id="brushOpacityLabel" class="font-bold text-amber-700">98%</span>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="flex justify-between text-[11px] font-medium text-stone-700 mb-1">
+              <span>起收筆頭尾堆疊</span>
+              <span id="brushEndRidgeLabel" class="font-bold text-amber-700">130%</span>
+            </div>
+            <input type="range" id="sliderEndRidge" min="0" max="220" value="130" class="w-full accent-amber-600 cursor-pointer" />
           </div>
-          <input type="range" id="sliderBrushOpacity" min="20" max="100" value="98" class="w-full accent-amber-600 cursor-pointer" />
+          <div>
+            <div class="flex justify-between text-[11px] font-medium text-stone-700 mb-1">
+              <span>顏料消耗速度</span>
+              <span id="brushDepleteLabel" class="font-bold text-amber-700">1.2x</span>
+            </div>
+            <input type="range" id="sliderDepleteRate" min="30" max="300" value="120" class="w-full accent-amber-600 cursor-pointer" />
+          </div>
         </div>
 
-        <div>
-          <div class="flex justify-between text-[11px] font-medium text-stone-700 mb-1">
-            <span>刷毛紋理與筆觸感 (Bristle)</span>
-            <span id="brushBristleLabel" class="font-bold text-amber-700">92%</span>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="flex justify-between text-[11px] font-medium text-stone-700 mb-1">
+              <span>顏料濃度</span>
+              <span id="brushOpacityLabel" class="font-bold text-amber-700">100%</span>
+            </div>
+            <input type="range" id="sliderBrushOpacity" min="25" max="100" value="100" class="w-full accent-amber-600 cursor-pointer" />
           </div>
-          <input type="range" id="sliderBrushBristle" min="0" max="100" value="92" class="w-full accent-amber-600 cursor-pointer" />
+          <div>
+            <div class="flex justify-between text-[11px] font-medium text-stone-700 mb-1">
+              <span>刷毛肌理感</span>
+              <span id="brushBristleLabel" class="font-bold text-amber-700">92%</span>
+            </div>
+            <input type="range" id="sliderBrushBristle" min="0" max="100" value="92" class="w-full accent-amber-600 cursor-pointer" />
+          </div>
         </div>
       </div>
 
       <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
-        <!-- 左側：筆刷設定按鈕、快捷粗細、沾顏料與吹風機 -->
+        <!-- 左側：筆刷設定按鈕、橡皮擦、沾顏料、洗筆水杯與局部吹風機 -->
         <div class="flex items-center justify-between sm:justify-start gap-1.5 sm:gap-2 pb-1.5 sm:pb-0 border-b sm:border-b-0 sm:border-r border-stone-200 sm:pr-3 shrink-0 overflow-x-auto">
           <button type="button" id="btnToggleBrushPopover" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs shrink-0">
             <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -345,18 +415,6 @@
             <span id="activePresetNameBadge">斜角油畫刮刀 · 22px</span>
           </button>
 
-          <div class="hidden md:flex items-center gap-1 bg-stone-100 p-1 rounded-xl shrink-0">
-            <button type="button" data-quick-size="5" class="quick-size-btn w-6 h-6 rounded-lg flex items-center justify-center text-stone-600 hover:bg-white transition cursor-pointer" title="極細 5px">
-              <span class="w-1 h-1 rounded-full bg-current"></span>
-            </button>
-            <button type="button" data-quick-size="18" class="quick-size-btn w-6 h-6 rounded-lg flex items-center justify-center bg-white text-amber-700 shadow-2xs transition cursor-pointer" title="標準 18px">
-              <span class="w-2.5 h-2.5 rounded-full bg-current"></span>
-            </button>
-            <button type="button" data-quick-size="34" class="quick-size-btn w-6 h-6 rounded-lg flex items-center justify-center text-stone-600 hover:bg-white transition cursor-pointer" title="粗刷 34px">
-              <span class="w-4 h-4 rounded-full bg-current"></span>
-            </button>
-          </div>
-
           <button type="button" id="btnEraser" class="px-2 py-1.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold flex items-center gap-1 transition cursor-pointer shrink-0" title="擦除塗出界的顏料">
             <svg class="w-3.5 h-3.5 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 11l-8-8-8.6 8.6a2 2 0 000 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11zm-9 9h10" />
@@ -364,21 +422,29 @@
             <span>橡皮擦</span>
           </button>
 
-          <!-- 沾顏料存量指示器 -->
-          <button type="button" id="btnDipPaint" class="px-2 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shrink-0" title="重新沾滿濃厚顏料（越畫會越稀薄，直到 0% 完全乾刷）">
+          <!-- 沾顏料存量指示器（快捷鍵 R） -->
+          <button type="button" id="btnDipPaint" class="px-2 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shrink-0" title="沾取目前色號顏料（快捷鍵 R；若未先按 W 洗筆，筆毛會微帶前色殘留）">
             <span class="relative w-2 h-5 bg-stone-200 rounded-full overflow-hidden flex items-end border border-stone-300">
               <span id="paintLoadMeterFill" class="w-full bg-amber-600 transition-all duration-150" style="height: 100%"></span>
             </span>
-            <span>沾顏料</span>
+            <span>沾顏料 (R)</span>
             <span id="paintLoadPctText" class="text-[11px] font-mono font-bold text-amber-800">100%</span>
           </button>
 
-          <!-- 吹風機烘乾定型工具 -->
-          <button type="button" id="btnDryPaint" class="px-2 py-1.5 rounded-xl border border-sky-200 bg-sky-50/80 hover:bg-sky-100 text-sky-900 text-xs font-semibold flex items-center gap-1 transition cursor-pointer shrink-0" title="使用吹風機烘乾所有濕顏料並洗淨畫筆，疊色再也不會混髒">
+          <!-- 洗筆水杯按鈕（快捷鍵 W） -->
+          <button type="button" id="btnWashBrush" class="px-2 py-1.5 rounded-xl border border-cyan-300 bg-cyan-50/90 hover:bg-cyan-100 text-cyan-900 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shrink-0" title="在洗筆杯中涮洗筆毛，徹底清除殘留的混色顏料（快捷鍵 W）">
+            <span class="relative w-2.5 h-5 bg-cyan-100 rounded-b-md overflow-hidden flex items-end border border-cyan-400">
+              <span id="washWaterTintFill" class="w-full bg-cyan-400/75 transition-all duration-200" style="height: 85%"></span>
+            </span>
+            <span id="washBrushLabel">洗筆 (W)</span>
+          </button>
+
+          <!-- 局部吹風機工具（按住右鍵也可直接吹） -->
+          <button type="button" id="btnDryPaint" class="px-2 py-1.5 rounded-xl border border-sky-200 bg-sky-50/80 hover:bg-sky-100 text-sky-900 text-xs font-semibold flex items-center gap-1 transition cursor-pointer shrink-0" title="局部熱風吹風機（或直接按住滑鼠右鍵在濕顏料上拖曳，一點一點吹乾定型）">
             <svg class="w-3.5 h-3.5 text-sky-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
             </svg>
-            <span id="dryPaintBtnLabel">吹風機烘乾</span>
+            <span id="dryPaintBtnLabel">局部吹風機</span>
           </button>
         </div>
 
@@ -387,6 +453,55 @@
       </div>
     </footer>
   </main>
+
+  <!-- 彈窗 0：畫室偏好與自動化設定 -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-stone-200">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between">
+        <h2 class="text-base font-bold text-stone-800">⚙️ 畫室偏好與輔助設定</h2>
+        <button type="button" id="btnCloseSettings" class="p-2 rounded-full hover:bg-stone-100 text-stone-500 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 text-xs">
+        <label class="flex items-start justify-between gap-3 p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 cursor-pointer">
+          <div>
+            <div class="font-bold text-stone-800 text-sm">自動補滿已達標色塊（預設關閉）</div>
+            <p class="text-stone-500 mt-0.5 leading-relaxed">開啟後，當單一色塊塗滿 78% 面積時會自動補齊剩餘邊角；關閉則完整保留純手工筆觸與留白。</p>
+          </div>
+          <input type="checkbox" id="chkAutoFillComplete" class="mt-1 w-4 h-4 accent-amber-600 rounded cursor-pointer shrink-0" />
+        </label>
+
+        <label class="flex items-start justify-between gap-3 p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 cursor-pointer">
+          <div>
+            <div class="font-bold text-stone-800 text-sm">顯示色塊邊界線與數字編號</div>
+            <p class="text-stone-500 mt-0.5 leading-relaxed">想純粹欣賞自己的厚塗油畫質感時，可隨時隱藏線稿與數字。</p>
+          </div>
+          <input type="checkbox" id="chkShowWireframe" checked class="mt-1 w-4 h-4 accent-amber-600 rounded cursor-pointer shrink-0" />
+        </label>
+
+        <label class="flex items-start justify-between gap-3 p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 cursor-pointer">
+          <div>
+            <div class="font-bold text-stone-800 text-sm">畫布外圍桌墊區刮除多餘顏料</div>
+            <p class="text-stone-500 mt-0.5 leading-relaxed">沾滿顏料後在畫布外米色背景區滑動，可把筆頭顏料刮少調出乾刷效果。</p>
+          </div>
+          <input type="checkbox" id="chkMatWipeEnabled" checked class="mt-1 w-4 h-4 accent-amber-600 rounded cursor-pointer shrink-0" />
+        </label>
+
+        <div class="p-3 rounded-xl bg-stone-100 text-[11px] text-stone-600 space-y-1">
+          <div class="font-bold text-stone-700">快捷鍵與滑鼠手勢速查：</div>
+          <div>• <strong>按 W 鍵</strong>：在洗筆杯涮洗筆頭，徹底洗淨殘留舊色（洗乾淨再沾新色最純淨！）</div>
+          <div>• <strong>按 R 鍵</strong>：重新沾滿目前色號濃厚顏料（100%）</div>
+          <div>• <strong>按住滑鼠右鍵拖曳</strong>：局部吹風機（在濕潤處一點一點吹乾定型）</div>
+          <div>• <strong>按住滑鼠中鍵 / 空白鍵</strong>：自由平移畫布視角</div>
+          <div>• <strong>按住 Alt + 拖曳</strong>：左右調筆刷粗細、上下調厚塗堆疊高度</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- 彈窗 1：幾何圖庫選擇與自訂圖片轉換 -->
   <div id="galleryModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -404,7 +519,6 @@
       </div>
 
       <div class="p-6 overflow-y-auto space-y-6">
-        <!-- 區塊 A：自訂圖片高還原轉換 -->
         <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 sm:p-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -424,16 +538,16 @@
               <button type="button" data-seg-mode="organic_polygons" class="seg-mode-btn px-3 py-2.5 rounded-xl border-2 border-amber-600 bg-white text-left transition cursor-pointer shadow-2xs">
                 <div class="text-xs font-bold text-amber-900 flex items-center justify-between">
                   <span>SLIC 超像素自然曲線色塊</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">旗艦推薦 · 商業級還原</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">旗艦推薦</span>
                 </div>
-                <div class="text-[11px] text-stone-500 mt-0.5">SLIC 空間感知聚類 + 邊緣細節保護 + 次像素圓潤曲線擬合，完美還原五官光影</div>
+                <div class="text-[11px] text-stone-500 mt-0.5">SLIC 空間感知聚類 + 邊緣細節保護 + 次像素圓潤曲線擬合</div>
               </button>
               <button type="button" data-seg-mode="adaptive_triangles" class="seg-mode-btn px-3 py-2.5 rounded-xl border border-stone-200 bg-white/80 hover:bg-white text-left transition cursor-pointer">
                 <div class="text-xs font-bold text-stone-800 flex items-center justify-between">
                   <span>邊緣自適應大小三角形</span>
                   <span class="text-[10px] px-1.5 py-0.5 rounded bg-stone-100 text-stone-600">Low-Poly 晶格風</span>
                 </div>
-                <div class="text-[11px] text-stone-500 mt-0.5">依據邊緣梯度在五官細節加密小三角、背景自動放大，兼具幾何美感與還原度</div>
+                <div class="text-[11px] text-stone-500 mt-0.5">依據邊緣梯度在五官細節加密小三角、背景自動放大</div>
               </button>
             </div>
           </div>
@@ -441,14 +555,14 @@
           <div class="mt-4 pt-3 border-t border-amber-200/60 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
               <div class="flex justify-between font-medium text-stone-700 mb-1">
-                <span>色票豐富度（越多越還原原色）</span>
+                <span>色票豐富度</span>
                 <span id="colorCountVal" class="font-bold text-amber-700">36 色</span>
               </div>
               <input type="range" id="customColorCount" min="16" max="64" value="36" class="w-full accent-amber-600 cursor-pointer" />
             </div>
             <div>
               <div class="flex justify-between font-medium text-stone-700 mb-1">
-                <span>細節精細度（高解析深度運算）</span>
+                <span>細節精細度</span>
                 <span id="polyCountVal" class="font-bold text-amber-700">1600 塊 (極致精細)</span>
               </div>
               <input type="range" id="customPolyCount" min="500" max="3200" step="100" value="1600" class="w-full accent-amber-600 cursor-pointer" />
@@ -469,7 +583,6 @@
           </div>
         </div>
 
-        <!-- 區塊 B：內建精細幾何藝術圖庫 -->
         <div>
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
             <h3 class="text-sm font-bold text-stone-800">內建插畫級幾何與曲線藝術畫作</h3>
@@ -488,13 +601,13 @@
     </div>
   </div>
 
-  <!-- 彈窗 2：多人即時連線協作面板 -->
+  <!-- 彈窗 2：多人即時連線協作與 IP 隱私安全面板 -->
   <div id="collabModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-stone-200">
+    <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-stone-200">
       <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span id="modalConnDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-          <h2 class="text-base font-bold text-stone-800">多人即時連線手繪畫室</h2>
+          <h2 class="text-base font-bold text-stone-800">多人連線畫室 & IP 隱私防護</h2>
         </div>
         <button type="button" id="btnCloseCollab" class="p-2 rounded-full hover:bg-stone-100 text-stone-500 transition cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -503,10 +616,31 @@
         </button>
       </div>
 
-      <div class="p-6 space-y-5">
-        <div id="syncEngineBanner" class="px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200/90 flex items-center justify-between text-xs">
-          <span class="text-stone-600 font-medium">即時同步引擎狀態：</span>
-          <span id="syncEngineStatusText" class="font-bold text-emerald-600">WebRTC P2P + 跨分頁雙通道就緒</span>
+      <div class="p-6 space-y-4">
+        <div class="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-300 space-y-2.5 text-xs">
+          <div class="flex items-start gap-2 text-amber-950">
+            <span class="text-base leading-none">🛡️</span>
+            <div>
+              <div class="font-bold">WebRTC 點對點 IP 洩露風險提示</div>
+              <p class="text-[11px] text-amber-900/90 mt-0.5 leading-relaxed">
+                一般網頁 P2P 連線在建立通道時，雙方瀏覽器會透過 STUN 交換真實公開 IP。若與不認識的網友連線，建議開啟下方<strong>「強制中繼模式（Relay-Only）」</strong>以隱藏真實 IP。
+              </p>
+            </div>
+          </div>
+
+          <label class="flex items-center justify-between gap-2 pt-2 border-t border-amber-200/80 cursor-pointer">
+            <span class="font-bold text-stone-800">隱藏真實 IP（強制 TURN 中繼 / 阻斷直連）</span>
+            <input type="checkbox" id="chkHideIpRelayOnly" class="w-4 h-4 accent-amber-600 rounded cursor-pointer" />
+          </label>
+
+          <div id="turnConfigBox" class="hidden space-y-1.5 pt-1">
+            <input type="text" id="turnUrlInput" placeholder="TURN 伺服器 (例如 turn:relay.example.com:3478)" class="w-full px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-[11px]" />
+            <div class="grid grid-cols-2 gap-1.5">
+              <input type="text" id="turnUserInput" placeholder="TURN 帳號" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-[11px]" />
+              <input type="password" id="turnPassInput" placeholder="TURN 密碼" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-[11px]" />
+            </div>
+            <p class="text-[10px] text-amber-800">※ 若未填寫 TURN 伺服器卻開啟隱藏 IP，系統將自動阻斷跨網 P2P 連線，確保零 IP 洩露。</p>
+          </div>
         </div>
 
         <div>
@@ -519,15 +653,12 @@
 
         <div id="collabDisconnectedView" class="space-y-4">
           <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-3">
-            <p class="text-xs text-stone-600 leading-relaxed">
-              建立專屬協作畫室並將 6 碼代碼傳給朋友（支援跨手機、跨電腦 WebRTC 直連與同瀏覽器多分頁同步），你們就能在同一張畫布上即時看見彼此的畫筆與筆觸！
-            </p>
             <button type="button" id="btnCreateRoom" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition cursor-pointer">
               建立新協作畫室
             </button>
           </div>
 
-          <div class="relative flex items-center py-1">
+          <div class="relative flex items-center py-0.5">
             <div class="flex-grow border-t border-stone-200"></div>
             <span class="shrink mx-3 text-xs text-stone-400 font-medium">或加入朋友的畫室</span>
             <div class="flex-grow border-t border-stone-200"></div>
@@ -559,30 +690,21 @@
           </div>
 
           <div class="flex items-center justify-between gap-2 bg-stone-50 px-3 py-2 rounded-xl border border-stone-200/80">
-            <span id="roomSyncDebugInfo" class="text-[11px] text-stone-600">WebRTC 點對點通道已啟動</span>
+            <span id="roomSyncDebugInfo" class="text-[11px] text-stone-600">連線通道已啟動</span>
             <button type="button" id="btnForceSyncNow" class="px-2.5 py-1 rounded-lg bg-white hover:bg-stone-100 border border-stone-200 text-[11px] font-semibold text-amber-700 transition cursor-pointer shrink-0">
               手動重新同步
             </button>
           </div>
 
-          <!-- 競賽模式啟動控制區 -->
           <div class="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 space-y-2.5">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-                </svg>
-                <span class="text-xs font-bold text-amber-900">限時手繪評分競賽（獨立比拼誰畫得更好）</span>
-              </div>
+              <span class="text-xs font-bold text-amber-900">🏆 限時手繪評分競賽</span>
               <select id="battleDurationSelect" class="text-xs font-semibold bg-white border border-amber-300 rounded-lg px-2 py-1 text-amber-900 focus:outline-none">
                 <option value="90">1 分 30 秒</option>
                 <option value="180" selected>3 分鐘</option>
                 <option value="300">5 分鐘</option>
               </select>
             </div>
-            <p class="text-[11px] text-stone-600 leading-relaxed">
-              開始後雙方各自獨立塗色（不互相干擾），系統依<strong>「完成度 65% + 精準不溢色 35%」</strong>即時計算畫作總分！
-            </p>
             <button type="button" id="btnStartBattleMode" class="w-full py-2 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
               發起全員限時競賽！
             </button>
@@ -604,7 +726,7 @@
     </div>
   </div>
 
-  <!-- 彈窗 3：競賽模式結算排行榜與作品賞析 -->
+  <!-- 彈窗 3：競賽模式結算排行榜 -->
   <div id="battleResultModal" class="hidden fixed inset-0 z-50 bg-stone-900/65 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-amber-200">
       <div class="px-6 py-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white flex items-center justify-between">
@@ -628,7 +750,6 @@
             <p id="battleWinnerDesc" class="text-xs text-stone-600 mt-0.5">綜合完成率與無溢色精準度最高</p>
           </div>
         </div>
-
         <div id="battleRankingsContainer" class="space-y-3"></div>
       </div>
 
@@ -636,6 +757,66 @@
         <button type="button" id="btnReturnFreeCoop" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-white text-xs font-semibold transition cursor-pointer">
           返回自由合作模式
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 4：美術館典藏展示與縮時繪畫過程重播 -->
+  <div id="showcaseModal" class="hidden fixed inset-0 z-50 bg-stone-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-stone-900 text-stone-100 rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-stone-700">
+      <div class="px-5 py-3.5 border-b border-stone-800 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Atelier Gallery & Timelapse</span>
+          <h2 id="showcaseTitle" class="text-base sm:text-lg font-bold text-white">美術館典藏展示與繪畫回放</h2>
+        </div>
+        <button type="button" id="btnCloseShowcase" class="p-2 rounded-full hover:bg-stone-800 text-stone-400 hover:text-white transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex-1 min-h-0 p-4 sm:p-6 flex flex-col lg:flex-row items-center justify-center gap-6 overflow-y-auto">
+        <div class="p-3 sm:p-5 rounded-2xl bg-gradient-to-br from-amber-900 via-stone-800 to-amber-950 shadow-[0_20px_50px_rgba(0,0,0,0.75)] border-4 border-amber-700/60 flex items-center justify-center">
+          <div class="p-2 sm:p-3 bg-[#f7f4ee] shadow-inner">
+            <canvas id="showcaseCanvas" class="max-w-full max-h-[52vh] block shadow-md bg-white"></canvas>
+          </div>
+        </div>
+
+        <div class="w-full lg:w-72 shrink-0 space-y-4">
+          <div class="p-4 rounded-2xl bg-stone-800/90 border border-stone-700 space-y-2">
+            <div class="text-xs text-stone-400">畫作統計與厚塗質感評估</div>
+            <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
+              <div class="bg-stone-900/90 p-2.5 rounded-xl border border-stone-700/70">
+                <div class="text-stone-400 text-[10px]">完成進度</div>
+                <div id="showcaseStatCompletion" class="text-base font-bold text-emerald-400 mt-0.5">0%</div>
+              </div>
+              <div class="bg-stone-900/90 p-2.5 rounded-xl border border-stone-700/70">
+                <div class="text-stone-400 text-[10px]">筆觸總數</div>
+                <div id="showcaseStatStrokes" class="text-base font-bold text-amber-400 mt-0.5">0 筆</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-stone-800/90 border border-stone-700 space-y-3">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-amber-400">🎬 縮時繪畫過程重播</span>
+              <span id="replayProgressLabel" class="font-mono text-stone-400">就緒</span>
+            </div>
+            <button type="button" id="btnPlayTimelapse" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow-md transition cursor-pointer flex items-center justify-center gap-1.5">
+              <span>▶ 重現繪畫過程</span>
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <button type="button" id="btnDownloadFramedPoster" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer">
+              🖼️ 下載美術館裱框典藏海報
+            </button>
+            <button type="button" id="btnCopyBragText" class="w-full py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 text-xs font-semibold transition cursor-pointer">
+              📋 複製炫耀戰績分享文案
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1893,10 +2074,10 @@
     const previewCacheCtx = previewCacheCanvas.getContext('2d');
 
     const BRUSH_PRESETS = {
-      impasto: { name: '斜角油畫刮刀', size: 22, opacity: 0.98, bristle: 0.92 },
-      fan: { name: '油畫扇形刷', size: 26, opacity: 0.92, bristle: 0.90 },
-      oil: { name: '舌形硬鬃油畫刷', size: 18, opacity: 0.96, bristle: 0.88 },
-      sponge: { name: '天然海綿點彩刷', size: 24, opacity: 0.88, bristle: 0.94 },
+      impasto: { name: '斜角油畫刮刀', size: 22, opacity: 1.0, bristle: 0.92 },
+      fan: { name: '油畫扇形刷', size: 26, opacity: 0.94, bristle: 0.90 },
+      oil: { name: '舌形硬鬃油畫刷', size: 18, opacity: 0.98, bristle: 0.88 },
+      sponge: { name: '天然海綿點彩刷', size: 24, opacity: 0.90, bristle: 0.94 },
       watercolor: { name: '水彩水滴暈染筆', size: 22, opacity: 0.45, bristle: 0.35 }
     };
 
@@ -1905,7 +2086,7 @@
       artworkMeta: { type: 'preset', presetId: 'window_bouquet', density: 'fine', title: '午後窗邊的花束' },
       selectedColorIndex: 0,
       isEraser: false,
-      toolMode: 'paint',
+      toolMode: 'paint', // 'paint' | 'pan' | 'dryer'
       clipToPolygon: false,
       showPreview: false,
       showRefPhoto: false,
@@ -1913,25 +2094,40 @@
       presetDensity: 'fine',
       segMode: 'organic_polygons',
 
+      settings: {
+        autoFillComplete: false,
+        showWireframe: true,
+        matWipeEnabled: true
+      },
+
       brush: {
         preset: 'impasto',
         size: 22,
-        opacity: 0.98,
+        opacity: 1.0,
         bristle: 0.92,
+        impastoStrength: 1.2,
+        endRidgeStrength: 1.3,
+        depleteMultiplier: 1.2,
         paintLoad: 1.0,
-        carriedRgb: null
+        carriedRgb: null,
+        isClean: true,
+        waterMurkiness: 0,
+        waterRgb: [125, 211, 252]
       },
 
       wetnessMap: null,
       thicknessMap: null,
-      isDryingAnimation: false,
-      dryerEffectPos: null,
+      dryerNozzlePos: null,
 
       camera: { x: 0, y: 0, scale: 1 },
       isDrawing: false,
       isPanning: false,
-      isMiddleMousePanning: false,
+      isRightDryerDragging: false,
       isSpacePressed: false,
+      isAltPressed: false,
+      isAltDragging: false,
+      altDragStart: { x: 0, y: 0, size: 22, impasto: 1.2 },
+
       activePointers: new Map(),
       lastPinchDist: 0,
       lastPinchCenter: null,
@@ -1941,11 +2137,37 @@
       lastStrokeAngle: 0,
 
       currentStrokePoints: [],
+      recordedStrokes: [],
       strokeDirtyBounds: null,
       undoStack: [],
       polygonBBoxes: [],
       collisionPixelBuffer: null,
       hintSearchCursor: 0
+    };
+
+    const collabState = {
+      sessionId: 'p_' + Math.random().toString(36).substring(2, 9),
+      playerName: '畫家_' + Math.floor(100 + Math.random() * 900),
+      playerColor: '#d97706',
+      roomCode: null,
+      isHost: false,
+      peer: null,
+      hostConn: null,
+      guestConns: new Map(),
+      bc: null,
+      players: {},
+      historyStrokes: [],
+      lastCursorSentAt: 0,
+      hideIpRelayOnly: false,
+      turnServer: { url: '', username: '', credential: '' }
+    };
+
+    const battleState = {
+      active: false,
+      finished: false,
+      endTime: 0,
+      timerInterval: null,
+      submissions: {}
     };
 
     let renderScheduled = false;
@@ -1995,6 +2217,7 @@
       appState.camera.scale = scale;
       appState.camera.x = (vw - appState.artwork.width * scale) * 0.5;
       appState.camera.y = (vh - appState.artwork.height * scale) * 0.5;
+      updateEraserAndCursorVisuals();
       requestDisplayRender();
     }
 
@@ -2155,6 +2378,8 @@
       wireframeCacheCanvas.height = H;
       wireframeCacheCtx.clearRect(0, 0, W, H);
 
+      if (!appState.settings.showWireframe) return;
+
       wireframeCacheCtx.lineJoin = 'round';
       wireframeCacheCtx.lineCap = 'round';
 
@@ -2226,25 +2451,24 @@
         }
         displayCtx.drawImage(wireframeCacheCanvas, 0, 0);
 
-        if (appState.isDryingAnimation && appState.dryerEffectPos) {
-          const { x: dx, progress } = appState.dryerEffectPos;
-          const grad = displayCtx.createLinearGradient(dx - 65, 0, dx + 25, 0);
-          grad.addColorStop(0, 'rgba(251, 191, 36, 0)');
-          grad.addColorStop(0.65, 'rgba(253, 224, 71, 0.34)');
-          grad.addColorStop(0.9, 'rgba(255, 255, 255, 0.72)');
+        if (appState.dryerNozzlePos) {
+          const { x: nx, y: ny, radius } = appState.dryerNozzlePos;
+          const grad = displayCtx.createRadialGradient(nx, ny, radius * 0.15, nx, ny, radius);
+          grad.addColorStop(0, 'rgba(255, 251, 235, 0.72)');
+          grad.addColorStop(0.55, 'rgba(251, 191, 36, 0.34)');
           grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
           displayCtx.fillStyle = grad;
-          displayCtx.fillRect(0, 0, art.width, art.height);
+          displayCtx.beginPath();
+          displayCtx.arc(nx, ny, radius, 0, Math.PI * 2);
+          displayCtx.fill();
 
-          displayCtx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-          displayCtx.lineWidth = 2;
-          for (let i = 0; i < 7; i++) {
-            const wy = ((i + 0.5) / 7) * art.height + Math.sin(progress * 18 + i) * 10;
-            displayCtx.beginPath();
-            displayCtx.moveTo(dx - 45, wy);
-            displayCtx.quadraticCurveTo(dx - 15, wy - 8, dx + 12, wy);
-            displayCtx.stroke();
-          }
+          displayCtx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
+          displayCtx.lineWidth = 1.5 / appState.camera.scale;
+          displayCtx.setLineDash([4 / appState.camera.scale, 3 / appState.camera.scale]);
+          displayCtx.beginPath();
+          displayCtx.arc(nx, ny, radius, 0, Math.PI * 2);
+          displayCtx.stroke();
+          displayCtx.setLineDash([]);
         }
       }
 
@@ -2252,19 +2476,106 @@
     }
 
     // ==========================================
-    // 4. 擬真畫筆肌理引擎（ArtRage/Procreate 風格斜角刮刀 + 0~100% 沾顏料 + 吹乾徹底防混色）
+    // 4. 擬真畫筆肌理引擎（真實筆頭形狀高度貼合 + 洗筆水杯 + 局部吹風機）
     // ==========================================
-    function cleanAndResetBrushPigment() {
+    function playWaterSwishSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const dur = 0.28;
+        const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          const env = Math.sin((i / data.length) * Math.PI);
+          data[i] = (Math.random() * 2 - 1) * 0.22 * env;
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(650, ctx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(1400, ctx.currentTime + dur);
+        filter.Q.value = 2.4;
+        src.connect(filter);
+        filter.connect(ctx.destination);
+        src.start();
+        setTimeout(() => ctx.close().catch(() => {}), 380);
+      } catch (_) {}
+    }
+
+    function updateWashWaterUI() {
+      const fill = document.getElementById('washWaterTintFill');
+      const label = document.getElementById('washBrushLabel');
+      if (!fill || !label) return;
+      const [wr, wg, wb] = appState.brush.waterRgb;
+      fill.style.backgroundColor = `rgb(${Math.round(wr)}, ${Math.round(wg)}, ${Math.round(wb)})`;
+      if (appState.brush.waterMurkiness >= 0.85) {
+        label.textContent = '換清水 (W)';
+      } else {
+        label.textContent = '洗筆 (W)';
+      }
+    }
+
+    function washBrushInCup() {
+      if (appState.brush.waterMurkiness >= 0.85) {
+        appState.brush.waterMurkiness = 0;
+        appState.brush.waterRgb = [125, 211, 252];
+        updateWashWaterUI();
+        playWaterSwishSound();
+        showToast('已換上一杯清澈的洗筆水！再按一次 W 可洗筆', 'success');
+        return;
+      }
+
+      const oldRgb = appState.brush.carriedRgb;
+      if (oldRgb && appState.brush.paintLoad > 0.05) {
+        const mix = 0.28 * appState.brush.paintLoad;
+        appState.brush.waterRgb = [
+          appState.brush.waterRgb[0] * (1 - mix) + oldRgb[0] * mix,
+          appState.brush.waterRgb[1] * (1 - mix) + oldRgb[1] * mix,
+          appState.brush.waterRgb[2] * (1 - mix) + oldRgb[2] * mix
+        ];
+        appState.brush.waterMurkiness = Math.min(1, appState.brush.waterMurkiness + 0.22);
+      }
+
+      appState.brush.carriedRgb = null;
+      appState.brush.paintLoad = 0;
+      appState.brush.isClean = true;
+      updatePaintLoadUI();
+      updateWashWaterUI();
+      updateEraserAndCursorVisuals();
+      playWaterSwishSound();
+      showToast('筆頭已涮洗乾淨！殘留舊色已清除，可按 R 沾取純淨新色', 'success');
+    }
+
+    function cleanAndResetBrushPigment(keepResidualTint = false) {
       const hex = appState.artwork?.palette[appState.selectedColorIndex]?.hex || '#d97706';
-      appState.brush.carriedRgb = hexToRgbTuple(hex);
+      const targetRgb = hexToRgbTuple(hex);
+      if (keepResidualTint && !appState.brush.isClean && appState.brush.carriedRgb) {
+        const old = appState.brush.carriedRgb;
+        appState.brush.carriedRgb = [
+          Math.round(targetRgb[0] * 0.76 + old[0] * 0.24),
+          Math.round(targetRgb[1] * 0.76 + old[1] * 0.24),
+          Math.round(targetRgb[2] * 0.76 + old[2] * 0.24)
+        ];
+      } else {
+        appState.brush.carriedRgb = targetRgb;
+      }
     }
 
     function dipBrushInCurrentColor(silent = false) {
+      const hadDirtyBrush = !appState.brush.isClean && appState.brush.carriedRgb !== null;
       appState.brush.paintLoad = 1.0;
-      cleanAndResetBrushPigment();
+      cleanAndResetBrushPigment(hadDirtyBrush && !silent);
+      appState.brush.isClean = false;
       updatePaintLoadUI();
+      updateBrushPreviewCanvases();
       if (!silent) {
-        showToast('已重新沾滿濃厚顏料（100% 飽滿立體）', 'success');
+        if (hadDirtyBrush) {
+          showToast('已沾滿新顏料（筆毛未先洗筆，微帶一絲前色自然過渡）');
+        } else {
+          showToast('乾淨筆頭已沾滿 100% 純淨濃厚顏料！', 'success');
+        }
       }
     }
 
@@ -2280,6 +2591,35 @@
       if (txt) {
         txt.textContent = `${pct}%`;
       }
+    }
+
+    function applyLocalizedHairDryerAt(artX, artY) {
+      const art = appState.artwork;
+      if (!art || !appState.wetnessMap) return;
+      const W = art.width, H = art.height;
+      const radius = Math.max(22, appState.brush.size * 1.45);
+      appState.dryerNozzlePos = { x: artX, y: artY, radius };
+
+      const ix = Math.round(artX), iy = Math.round(artY);
+      const rInt = Math.ceil(radius);
+      const rSq = radius * radius;
+      const x0 = Math.max(0, ix - rInt), x1 = Math.min(W - 1, ix + rInt);
+      const y0 = Math.max(0, iy - rInt), y1 = Math.min(H - 1, iy + rInt);
+
+      const wetMap = appState.wetnessMap;
+      for (let py = y0; py <= y1; py++) {
+        const dy = py - artY;
+        const row = py * W;
+        for (let px = x0; px <= x1; px++) {
+          const dx = px - artX;
+          const d2 = dx * dx + dy * dy;
+          if (d2 <= rSq) {
+            const falloff = 1 - Math.sqrt(d2) / radius;
+            wetMap[row + px] = Math.max(0, wetMap[row + px] - 0.38 * falloff);
+          }
+        }
+      }
+      requestDisplayRender();
     }
 
     function updateImpastoReliefForBounds(bounds) {
@@ -2298,6 +2638,7 @@
       const img = impastoReliefCtx.createImageData(bw, bh);
       const out = img.data;
       const thick = appState.thicknessMap;
+      const strength = appState.brush.impastoStrength;
 
       for (let y = 0; y < bh; y++) {
         const py = y0 + y;
@@ -2308,7 +2649,7 @@
           const hCenter = thick[idx];
           const pOut = (y * bw + x) * 4;
 
-          if (hCenter <= 0.02) {
+          if (hCenter <= 0.015) {
             out[pOut + 3] = 0;
             continue;
           }
@@ -2318,8 +2659,8 @@
           const hUp = thick[idx - W];
           const hDown = thick[idx + W];
 
-          const slope = (hLeft - hRight) * 0.72 + (hUp - hDown) * 0.72;
-          if (Math.abs(slope) < 0.015) {
+          const slope = ((hLeft - hRight) * 0.72 + (hUp - hDown) * 0.72) * strength;
+          if (Math.abs(slope) < 0.012) {
             out[pOut + 3] = 0;
             continue;
           }
@@ -2327,85 +2668,18 @@
           if (slope > 0) {
             out[pOut] = 255;
             out[pOut + 1] = 253;
-            out[pOut + 2] = 248;
-            out[pOut + 3] = Math.min(185, Math.round(slope * 340 * (0.4 + hCenter * 0.6)));
+            out[pOut + 2] = 246;
+            out[pOut + 3] = Math.min(210, Math.round(slope * 380 * (0.4 + hCenter * 0.6)));
           } else {
-            out[pOut] = 28;
-            out[pOut + 1] = 22;
-            out[pOut + 2] = 18;
-            out[pOut + 3] = Math.min(165, Math.round(Math.abs(slope) * 290 * (0.4 + hCenter * 0.6)));
+            out[pOut] = 24;
+            out[pOut + 1] = 19;
+            out[pOut + 2] = 15;
+            out[pOut + 3] = Math.min(185, Math.round(Math.abs(slope) * 320 * (0.4 + hCenter * 0.6)));
           }
         }
       }
 
       impastoReliefCtx.putImageData(img, x0, y0);
-    }
-
-    function runHairDryerCure() {
-      const art = appState.artwork;
-      if (!art || !appState.wetnessMap) return;
-      if (appState.isDryingAnimation) return;
-
-      // 立即清空全圖濕度並把畫筆筆尖還原為純淨選色，徹底杜絕吹乾後還混色！
-      appState.wetnessMap.fill(0);
-      cleanAndResetBrushPigment();
-
-      appState.isDryingAnimation = true;
-      const btnLabel = document.getElementById('dryPaintBtnLabel');
-      if (btnLabel) btnLabel.textContent = '熱風烘乾中...';
-
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) {
-          const actx = new AudioCtx();
-          const bufferSize = actx.sampleRate * 1.1;
-          const noiseBuffer = actx.createBuffer(1, bufferSize, actx.sampleRate);
-          const data = noiseBuffer.getChannelData(0);
-          for (let i = 0; i < bufferSize; i++) {
-            data[i] = (Math.random() * 2 - 1) * 0.14;
-          }
-          const noise = actx.createBufferSource();
-          noise.buffer = noiseBuffer;
-          const filter = actx.createBiquadFilter();
-          filter.type = 'lowpass';
-          filter.frequency.value = 520;
-          const gain = actx.createGain();
-          gain.gain.setValueAtTime(0.01, actx.currentTime);
-          gain.gain.linearRampToValueAtTime(0.28, actx.currentTime + 0.15);
-          gain.gain.linearRampToValueAtTime(0.001, actx.currentTime + 1.05);
-          noise.connect(filter);
-          filter.connect(gain);
-          gain.connect(actx.destination);
-          noise.start();
-          setTimeout(() => { try { actx.close(); } catch (_) {} }, 1200);
-        }
-      } catch (_) {}
-
-      const startTime = performance.now();
-      const duration = 900;
-
-      function animateDryer(now) {
-        const progress = Math.min(1, (now - startTime) / duration);
-        appState.dryerEffectPos = {
-          x: progress * (art.width + 80) - 40,
-          progress
-        };
-        requestDisplayRender();
-
-        if (progress < 1) {
-          requestAnimationFrame(animateDryer);
-        } else {
-          appState.wetnessMap.fill(0);
-          cleanAndResetBrushPigment();
-          appState.isDryingAnimation = false;
-          appState.dryerEffectPos = null;
-          if (btnLabel) btnLabel.textContent = '吹風機烘乾';
-          requestDisplayRender();
-          showToast('吹風機烘乾完成！顏料已完全定型，疊色乾淨不會混髒', 'success');
-        }
-      }
-
-      requestAnimationFrame(animateDryer);
     }
 
     const brushTipStampCache = new Map();
@@ -2426,53 +2700,45 @@
       const [r, g, b] = hexToRgbTuple(colorHex);
 
       if (preset === 'impasto') {
-        // 1. 參考 ArtRage / Procreate 經典「斜角平刃油畫刮刀」：
-        // 斜切長方形刀刃面（約 36 度斜角），刀刃前緣推出一道立體高光厚油彩脊線，刀面呈現平滑油彩拉絲肌理
         ctx.save();
         ctx.translate(half, half);
-        ctx.rotate(-0.58); // 約 -33 度自然握刀斜切角
+        ctx.rotate(-0.58);
 
-        const bladeW = half * 0.34;
-        const bladeH = half * 1.48;
+        const bladeW = half * 0.30;
+        const bladeH = half * 1.66;
 
-        // 刀背微陰影
-        ctx.fillStyle = `rgba(${Math.max(0, r - 38)},${Math.max(0, g - 38)},${Math.max(0, b - 38)},0.38)`;
+        ctx.fillStyle = `rgba(${Math.max(0, r - 38)},${Math.max(0, g - 38)},${Math.max(0, b - 38)},0.42)`;
         ctx.beginPath();
-        ctx.roundRect(-bladeW * 0.5 - 2, -bladeH * 0.5 + 2, bladeW, bladeH, 4);
+        ctx.roundRect(-bladeW * 0.5 - 2, -bladeH * 0.5 + 2, bladeW, bladeH, 2);
         ctx.fill();
 
-        // 平刃刀身主體
         ctx.beginPath();
-        ctx.roundRect(-bladeW * 0.5, -bladeH * 0.5, bladeW, bladeH, 4);
+        ctx.roundRect(-bladeW * 0.5, -bladeH * 0.5, bladeW, bladeH, 2);
         ctx.fillStyle = colorHex;
         ctx.fill();
 
         ctx.clip();
-        // 刀身橫向拉絲油彩紋理（模擬刮刀拖曳時顏料被抹平的細微條紋）
         for (let y = -bladeH * 0.5; y <= bladeH * 0.5; y += 3) {
           const wave = Math.sin(y * 0.45);
           if (wave > 0.4) {
-            const lift = Math.round(26 * bristle * wave);
-            ctx.fillStyle = `rgba(${Math.min(255, r + lift)},${Math.min(255, g + lift)},${Math.min(255, b + lift)},0.45)`;
+            const lift = Math.round(28 * bristle * wave);
+            ctx.fillStyle = `rgba(${Math.min(255, r + lift)},${Math.min(255, g + lift)},${Math.min(255, b + lift)},0.5)`;
             ctx.fillRect(-bladeW * 0.5, y, bladeW, 1.4);
           } else if (wave < -0.5) {
-            const drop = Math.round(22 * bristle * Math.abs(wave));
-            ctx.fillStyle = `rgba(${Math.max(0, r - drop)},${Math.max(0, g - drop)},${Math.max(0, b - drop)},0.35)`;
+            const drop = Math.round(24 * bristle * Math.abs(wave));
+            ctx.fillStyle = `rgba(${Math.max(0, r - drop)},${Math.max(0, g - drop)},${Math.max(0, b - drop)},0.4)`;
             ctx.fillRect(-bladeW * 0.5, y, bladeW, 1.2);
           }
         }
 
-        // 刀刃前緣（右側刀鋒）堆積出的立體厚油彩亮白脊線
-        const ridgeGrad = ctx.createLinearGradient(bladeW * 0.15, 0, bladeW * 0.5, 0);
+        const ridgeGrad = ctx.createLinearGradient(bladeW * 0.12, 0, bladeW * 0.5, 0);
         ridgeGrad.addColorStop(0, `rgba(${r},${g},${b},0)`);
-        ridgeGrad.addColorStop(0.65, `rgba(${Math.min(255, r + 52)},${Math.min(255, g + 52)},${Math.min(255, b + 52)},0.88)`);
-        ridgeGrad.addColorStop(1, `rgba(255,255,255,0.75)`);
+        ridgeGrad.addColorStop(0.65, `rgba(${Math.min(255, r + 56)},${Math.min(255, g + 56)},${Math.min(255, b + 56)},0.9)`);
+        ridgeGrad.addColorStop(1, `rgba(255,255,255,0.8)`);
         ctx.fillStyle = ridgeGrad;
-        ctx.fillRect(bladeW * 0.15, -bladeH * 0.5, bladeW * 0.35, bladeH);
-
+        ctx.fillRect(bladeW * 0.12, -bladeH * 0.5, bladeW * 0.38, bladeH);
         ctx.restore();
       } else if (preset === 'fan') {
-        // 2. 油畫扇形刷
         ctx.save();
         ctx.translate(half * 0.32, half);
         const totalBundles = 13;
@@ -2491,7 +2757,7 @@
             const ng = Math.min(255, Math.max(0, g + shade));
             const nb = Math.min(255, Math.max(0, b + shade));
 
-            ctx.strokeStyle = `rgba(${nr},${ng},${nb},${0.68 + (h % 2) * 0.25})`;
+            ctx.strokeStyle = `rgba(${nr},${ng},${nb},${0.72 + (h % 2) * 0.25})`;
             ctx.lineWidth = 1.6 + (1 - Math.abs(frac)) * 0.8;
             ctx.lineCap = 'round';
             ctx.beginPath();
@@ -2507,10 +2773,8 @@
         }
         ctx.restore();
       } else if (preset === 'sponge') {
-        // 3. 天然海綿點彩刷
         ctx.save();
         ctx.translate(half, half);
-
         ctx.beginPath();
         const lobes = 28;
         for (let i = 0; i <= lobes; i++) {
@@ -2539,7 +2803,6 @@
         }
         ctx.restore();
       } else if (preset === 'watercolor') {
-        // 4. 水彩水滴暈染筆
         ctx.save();
         ctx.translate(half, half);
         const radGrad = ctx.createRadialGradient(0, 0, half * 0.08, 0, 0, half * 0.86);
@@ -2553,7 +2816,6 @@
         ctx.fill();
         ctx.restore();
       } else {
-        // 5. 舌形硬鬃油畫刷（Filbert Bristle）
         ctx.save();
         ctx.translate(half, half);
         const wHalf = half * 0.44;
@@ -2568,7 +2830,7 @@
           const nr = Math.min(255, Math.max(0, r + shade));
           const ng = Math.min(255, Math.max(0, g + shade));
           const nb = Math.min(255, Math.max(0, b + shade));
-          ctx.strokeStyle = `rgba(${nr},${ng},${nb},${0.78 + (i % 2) * 0.2})`;
+          ctx.strokeStyle = `rgba(${nr},${ng},${nb},${0.8 + (i % 2) * 0.2})`;
           ctx.lineWidth = 3.2;
           ctx.lineCap = 'round';
           ctx.beginPath();
@@ -2579,15 +2841,123 @@
         ctx.restore();
       }
 
-      brushTipStampCache.set(cacheKey, tipCanvas);
+      const tipData = tipCanvas.getContext('2d').getImageData(0, 0, S, S).data;
+      const result = { canvas: tipCanvas, data: tipData, size: S };
+      brushTipStampCache.set(cacheKey, result);
       if (brushTipStampCache.size > 120) {
         const firstKey = brushTipStampCache.keys().next().value;
         brushTipStampCache.delete(firstKey);
       }
-      return tipCanvas;
+      return result;
     }
 
-    function stampRealisticDab(targetCtx, x, y, angle, size, colorHex, opacity, bristle, preset, isEraser, paintLoad = 1.0, carriedRgb = null) {
+    function updateBrushPreviewCanvases() {
+      const tipCv = document.getElementById('brushTipPreviewCanvas');
+      const strokeCv = document.getElementById('brushStrokePreviewCanvas');
+      if (!tipCv || !strokeCv) return;
+
+      const hex = appState.artwork?.palette[appState.selectedColorIndex]?.hex || '#d97706';
+      const preset = appState.brush.preset;
+      const bristle = appState.brush.bristle;
+      const tipObj = getProceduralBrushTipStamp(preset, hex, bristle);
+
+      const tCtx = tipCv.getContext('2d');
+      tCtx.clearRect(0, 0, tipCv.width, tipCv.height);
+      const drawSz = Math.min(62, Math.max(18, appState.brush.size * 1.4));
+      tCtx.drawImage(tipObj.canvas, (tipCv.width - drawSz) * 0.5, (tipCv.height - drawSz) * 0.5, drawSz, drawSz);
+
+      const sCtx = strokeCv.getContext('2d');
+      sCtx.clearRect(0, 0, strokeCv.width, strokeCv.height);
+      const previewSize = Math.min(34, Math.max(12, appState.brush.size * 0.85));
+      for (let i = 0; i <= 26; i++) {
+        const t = i / 26;
+        const px = 22 + t * 106;
+        const py = 36 + Math.sin(t * Math.PI * 1.6) * 14;
+        const ang = Math.cos(t * Math.PI * 1.6) * 0.45;
+        sCtx.save();
+        sCtx.translate(px, py);
+        sCtx.rotate(ang);
+        sCtx.globalAlpha = Math.max(0.2, 1 - t * 0.45);
+        sCtx.drawImage(tipObj.canvas, -previewSize * 0.5, -previewSize * 0.5, previewSize, previewSize);
+        sCtx.restore();
+      }
+    }
+
+    function depositShapedBrushHeight(x, y, angle, size, tipObj, preset, isEraser, load, isEndpoint = false) {
+      const art = appState.artwork;
+      if (!art || !appState.thicknessMap || !appState.wetnessMap || !tipObj) return;
+
+      const W = art.width, H = art.height;
+      const drawScale = preset === 'sponge' ? 1.25
+                      : preset === 'fan' ? 1.35
+                      : preset === 'impasto' ? 1.24
+                      : preset === 'watercolor' ? 1.2
+                      : 1.15;
+      const drawSize = size * drawScale;
+      const halfDraw = drawSize * 0.5;
+      const x0 = Math.max(0, Math.floor(x - halfDraw));
+      const x1 = Math.min(W - 1, Math.ceil(x + halfDraw));
+      const y0 = Math.max(0, Math.floor(y - halfDraw));
+      const y1 = Math.min(H - 1, Math.ceil(y + halfDraw));
+
+      const cosA = Math.cos(-angle);
+      const sinA = Math.sin(-angle);
+      const invDraw = tipObj.size / drawSize;
+      const tipHalf = tipObj.size * 0.5;
+      const tipData = tipObj.data;
+      const S = tipObj.size;
+
+      const thickMap = appState.thicknessMap;
+      const wetMap = appState.wetnessMap;
+      const colBuf = appState.collisionPixelBuffer;
+      const polys = art.polygons;
+      const targetColorIdx = appState.selectedColorIndex;
+
+      const baseGain = preset === 'impasto' ? 0.52
+                     : preset === 'oil' ? 0.36
+                     : preset === 'fan' ? 0.28
+                     : preset === 'sponge' ? 0.32
+                     : 0.06;
+      const endBoost = isEndpoint ? (0.45 * appState.brush.endRidgeStrength) : 0;
+
+      for (let py = y0; py <= y1; py++) {
+        const dy = py - y;
+        const row = py * W;
+        for (let px = x0; px <= x1; px++) {
+          const idx = row + px;
+          if (appState.clipToPolygon && !isEraser && colBuf) {
+            const pIdx = colBuf[idx];
+            if (pIdx < 0 || polys[pIdx]?.colorIndex !== targetColorIdx) continue;
+          }
+
+          const dx = px - x;
+          const lx = (dx * cosA - dy * sinA) * invDraw + tipHalf;
+          const ly = (dx * sinA + dy * cosA) * invDraw + tipHalf;
+          const tx = lx | 0;
+          const ty = ly | 0;
+          if (tx < 0 || tx >= S || ty < 0 || ty >= S) continue;
+
+          const alpha = tipData[(ty * S + tx) * 4 + 3] / 255;
+          if (alpha <= 0.08) continue;
+
+          if (isEraser) {
+            thickMap[idx] = 0;
+            wetMap[idx] = 0;
+            continue;
+          }
+
+          if (load > 0.15) {
+            const addH = (baseGain + endBoost) * load * alpha;
+            thickMap[idx] = Math.min(1.0, Math.max(thickMap[idx], addH));
+            wetMap[idx] = Math.min(1.0, Math.max(wetMap[idx], 0.88 * alpha));
+          } else if (wetMap[idx] > 0.12) {
+            thickMap[idx] *= (1 - 0.16 * alpha);
+          }
+        }
+      }
+    }
+
+    function stampRealisticDab(targetCtx, x, y, angle, size, colorHex, opacity, bristle, preset, isEraser, paintLoad = 1.0, carriedRgb = null, isLocalStroke = true, isEndpoint = false) {
       targetCtx.save();
       targetCtx.translate(x, y);
 
@@ -2598,12 +2968,9 @@
         targetCtx.arc(0, 0, size * 0.5, 0, Math.PI * 2);
         targetCtx.fill();
         targetCtx.restore();
-        return;
-      }
-
-      // 當顏料完全耗盡（0%）時不再留下顏料
-      if (paintLoad <= 0.005) {
-        targetCtx.restore();
+        if (isLocalStroke) {
+          depositShapedBrushHeight(x, y, angle, size, getProceduralBrushTipStamp(preset, colorHex, bristle), preset, true, 0, false);
+        }
         return;
       }
 
@@ -2612,132 +2979,86 @@
         activeHex = '#' + carriedRgb.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
       }
 
-      // 隨顏料耗盡，刷毛乾刷露底感增強、濃度平滑遞減至 0
       const effectiveBristle = Math.min(1.0, bristle + (1 - paintLoad) * 0.42);
-      const loadAlphaFactor = Math.pow(paintLoad, 0.72);
       const tipStamp = getProceduralBrushTipStamp(preset, activeHex, effectiveBristle);
+      const drawAngle = preset === 'sponge' ? ((x * 0.37 + y * 0.53) % (Math.PI * 2)) : angle;
+
+      if (isLocalStroke) {
+        depositShapedBrushHeight(x, y, drawAngle, size, tipStamp, preset, false, paintLoad, isEndpoint);
+      }
+
+      if (paintLoad <= 0.005) {
+        targetCtx.restore();
+        return;
+      }
+
+      const loadAlphaFactor = Math.pow(paintLoad, 0.65);
 
       if (preset === 'sponge') {
-        const spinAngle = (x * 0.37 + y * 0.53) % (Math.PI * 2);
-        targetCtx.rotate(spinAngle);
-        targetCtx.globalAlpha = opacity * 0.78 * loadAlphaFactor;
+        targetCtx.rotate(drawAngle);
+        targetCtx.globalAlpha = opacity * 0.85 * loadAlphaFactor;
         const drawSize = size * 1.25;
-        targetCtx.drawImage(tipStamp, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
+        targetCtx.drawImage(tipStamp.canvas, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
       } else if (preset === 'fan') {
-        targetCtx.rotate(angle);
-        targetCtx.globalAlpha = opacity * 0.68 * loadAlphaFactor;
-        const drawSize = size * 1.35;
-        targetCtx.drawImage(tipStamp, -drawSize * 0.45, -drawSize * 0.5, drawSize, drawSize);
-      } else if (preset === 'impasto') {
-        targetCtx.rotate(angle);
-        targetCtx.globalAlpha = opacity * 0.92 * loadAlphaFactor;
-        const drawSize = size * 1.24;
-        targetCtx.drawImage(tipStamp, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
-      } else if (preset === 'watercolor') {
-        targetCtx.rotate(angle);
-        targetCtx.globalAlpha = opacity * 0.38 * loadAlphaFactor;
-        const drawSize = size * 1.2;
-        targetCtx.drawImage(tipStamp, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
-      } else {
-        targetCtx.rotate(angle);
+        targetCtx.rotate(drawAngle);
         targetCtx.globalAlpha = opacity * 0.78 * loadAlphaFactor;
+        const drawSize = size * 1.35;
+        targetCtx.drawImage(tipStamp.canvas, -drawSize * 0.45, -drawSize * 0.5, drawSize, drawSize);
+      } else if (preset === 'impasto') {
+        targetCtx.rotate(drawAngle);
+        targetCtx.globalAlpha = opacity * 0.96 * loadAlphaFactor;
+        const drawSize = size * 1.24;
+        targetCtx.drawImage(tipStamp.canvas, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
+      } else if (preset === 'watercolor') {
+        targetCtx.rotate(drawAngle);
+        targetCtx.globalAlpha = opacity * 0.42 * loadAlphaFactor;
+        const drawSize = size * 1.2;
+        targetCtx.drawImage(tipStamp.canvas, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
+      } else {
+        targetCtx.rotate(drawAngle);
+        targetCtx.globalAlpha = opacity * 0.86 * loadAlphaFactor;
         const drawSize = size * 1.15;
-        targetCtx.drawImage(tipStamp, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
+        targetCtx.drawImage(tipStamp.canvas, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
       }
 
       targetCtx.restore();
     }
 
-    function interactWithWetCanvasAndRelief(x, y, size, baseRgb, preset, isEraser, isLocalStroke) {
+    function sampleWetPigmentPickup(x, y, baseRgb, preset, isEraser, isLocalStroke) {
       const art = appState.artwork;
-      if (!art || !appState.wetnessMap || !appState.thicknessMap) return;
-
+      if (!art || !appState.wetnessMap || !isLocalStroke || isEraser || preset === 'watercolor') return;
       const W = art.width, H = art.height;
       const ix = Math.round(x), iy = Math.round(y);
       if (ix < 0 || ix >= W || iy < 0 || iy >= H) return;
 
-      const rad = Math.max(2, Math.round(size * 0.44));
-      const radSq = rad * rad;
-      const x0 = Math.max(0, ix - rad), x1 = Math.min(W - 1, ix + rad);
-      const y0 = Math.max(0, iy - rad), y1 = Math.min(H - 1, iy + rad);
-
-      const load = isLocalStroke ? appState.brush.paintLoad : 0.85;
-      const presetHeightGain = preset === 'impasto' ? 0.46
-                             : preset === 'oil' ? 0.32
-                             : preset === 'fan' ? 0.24
-                             : preset === 'sponge' ? 0.28
-                             : 0.06;
-
-      // 只有當底層顏料「尚未烘乾（surfaceWet > 0.12）」時才會沾起底色混色；烘乾後 wetness 為 0，絕對乾淨不混色！
-      if (isLocalStroke && !isEraser && preset !== 'watercolor') {
-        const centerIdx = iy * W + ix;
-        const surfaceWet = appState.wetnessMap[centerIdx];
-        if (surfaceWet > 0.12) {
-          const underPx = paintLayerCtx.getImageData(ix, iy, 1, 1).data;
-          if (underPx[3] > 60) {
-            if (!appState.brush.carriedRgb) appState.brush.carriedRgb = [...baseRgb];
-            const cur = appState.brush.carriedRgb;
-            const pickupRatio = Math.min(0.32, surfaceWet * (0.08 + (1 - load) * 0.22));
-            cur[0] = cur[0] * (1 - pickupRatio) + underPx[0] * pickupRatio;
-            cur[1] = cur[1] * (1 - pickupRatio) + underPx[1] * pickupRatio;
-            cur[2] = cur[2] * (1 - pickupRatio) + underPx[2] * pickupRatio;
-          }
-        }
-      }
-
-      const wetMap = appState.wetnessMap;
-      const thickMap = appState.thicknessMap;
-      const targetColorIdx = appState.selectedColorIndex;
-      const colBuf = appState.collisionPixelBuffer;
-      const polys = art.polygons;
-
-      for (let py = y0; py <= y1; py++) {
-        const dy = py - iy;
-        const row = py * W;
-        for (let px = x0; px <= x1; px++) {
-          const dx = px - ix;
-          const d2 = dx * dx + dy * dy;
-          if (d2 > radSq) continue;
-
-          const idx = row + px;
-          if (appState.clipToPolygon && !isEraser && colBuf) {
-            const pIdx = colBuf[idx];
-            if (pIdx < 0 || polys[pIdx]?.colorIndex !== targetColorIdx) continue;
-          }
-
-          if (isEraser) {
-            thickMap[idx] = 0;
-            wetMap[idx] = 0;
-            continue;
-          }
-
-          const falloff = 1 - Math.sqrt(d2) / (rad + 0.5);
-          const bristleGroove = 0.65 + 0.35 * Math.sin((px * 0.7 + py * 0.7));
-
-          if (load > 0.22) {
-            const addThick = presetHeightGain * load * falloff * bristleGroove;
-            thickMap[idx] = Math.min(1.0, thickMap[idx] * 0.85 + addThick);
-            wetMap[idx] = Math.min(1.0, Math.max(wetMap[idx], 0.85 * falloff));
-          } else if (wetMap[idx] > 0.12) {
-            // 顏料快用完時刷過「未乾」顏料，會將厚顏料推平攤薄
-            thickMap[idx] = thickMap[idx] * (1 - 0.18 * falloff);
-          }
+      const surfaceWet = appState.wetnessMap[iy * W + ix];
+      if (surfaceWet > 0.12) {
+        const underPx = paintLayerCtx.getImageData(ix, iy, 1, 1).data;
+        if (underPx[3] > 60) {
+          if (!appState.brush.carriedRgb) appState.brush.carriedRgb = [...baseRgb];
+          const cur = appState.brush.carriedRgb;
+          const load = appState.brush.paintLoad;
+          const pickupRatio = Math.min(0.32, surfaceWet * (0.08 + (1 - load) * 0.22));
+          cur[0] = cur[0] * (1 - pickupRatio) + underPx[0] * pickupRatio;
+          cur[1] = cur[1] * (1 - pickupRatio) + underPx[1] * pickupRatio;
+          cur[2] = cur[2] * (1 - pickupRatio) + underPx[2] * pickupRatio;
+          appState.brush.isClean = false;
         }
       }
     }
 
-    function drawBrushSegment(targetCtx, p0, p1, strokeStyle, isLocalStroke = true) {
+    function drawBrushSegment(targetCtx, p0, p1, strokeStyle, isLocalStroke = true, isStartOrEnd = false) {
       const dx = p1.x - p0.x;
       const dy = p1.y - p0.y;
       const dist = Math.hypot(dx, dy);
       const angle = dist > 0.1 ? Math.atan2(dy, dx) : appState.lastStrokeAngle;
       appState.lastStrokeAngle = angle;
 
-      const spacingRatio = strokeStyle.preset === 'sponge' ? 0.36
-                         : strokeStyle.preset === 'fan' ? 0.24
-                         : strokeStyle.preset === 'impasto' ? 0.16
-                         : strokeStyle.preset === 'watercolor' ? 0.26
-                         : 0.18;
+      const spacingRatio = strokeStyle.preset === 'sponge' ? 0.34
+                         : strokeStyle.preset === 'fan' ? 0.22
+                         : strokeStyle.preset === 'impasto' ? 0.14
+                         : strokeStyle.preset === 'watercolor' ? 0.24
+                         : 0.16;
       const stepSize = Math.max(1.5, strokeStyle.size * spacingRatio);
       const steps = Math.max(1, Math.ceil(dist / stepSize));
       const baseRgb = hexToRgbTuple(strokeStyle.colorHex);
@@ -2748,13 +3069,12 @@
         const y = p0.y + dy * t;
 
         if (isLocalStroke && !strokeStyle.isEraser) {
-          interactWithWetCanvasAndRelief(x, y, strokeStyle.size, baseRgb, strokeStyle.preset, false, true);
-        } else if (strokeStyle.isEraser) {
-          interactWithWetCanvasAndRelief(x, y, strokeStyle.size, baseRgb, strokeStyle.preset, true, isLocalStroke);
+          sampleWetPigmentPickup(x, y, baseRgb, strokeStyle.preset, false, true);
         }
 
         const currentLoad = isLocalStroke ? appState.brush.paintLoad : (strokeStyle.paintLoad ?? 0.9);
         const currentCarried = isLocalStroke ? appState.brush.carriedRgb : null;
+        const isEndDab = isStartOrEnd && (s === 0 || s === steps);
 
         stampRealisticDab(
           targetCtx, x, y, angle,
@@ -2765,13 +3085,14 @@
           strokeStyle.preset,
           strokeStyle.isEraser,
           currentLoad,
-          currentCarried
+          currentCarried,
+          isLocalStroke,
+          isEndDab
         );
 
-        // 調校為符合真實油畫作畫節奏的顏料消耗速度（可自然遞減至 0% 完全乾刷）
         if (isLocalStroke && !strokeStyle.isEraser && s > 0) {
-          const consumeRate = strokeStyle.preset === 'watercolor' ? 0.00055 : 0.00095;
-          appState.brush.paintLoad = Math.max(0, appState.brush.paintLoad - stepSize * consumeRate);
+          const baseConsume = strokeStyle.preset === 'watercolor' ? 0.0006 : 0.0011;
+          appState.brush.paintLoad = Math.max(0, appState.brush.paintLoad - stepSize * baseConsume * appState.brush.depleteMultiplier);
         }
       }
 
@@ -2779,7 +3100,7 @@
         updatePaintLoadUI();
       }
 
-      const pad = strokeStyle.size * 0.7 + 4;
+      const pad = strokeStyle.size * 0.8 + 4;
       const minX = Math.min(p0.x, p1.x) - pad;
       const minY = Math.min(p0.y, p1.y) - pad;
       const maxX = Math.max(p0.x, p1.x) + pad;
@@ -2853,7 +3174,7 @@
         for (let i = 0; i < pts.length; i++) {
           const p0 = i === 0 ? pts[0] : pts[i - 1];
           const p1 = pts[i];
-          drawBrushSegment(paintLayerCtx, p0, p1, strokeObj, false);
+          drawBrushSegment(paintLayerCtx, p0, p1, strokeObj, false, i === 0 || i === pts.length - 1);
         }
       } else if (isClipped) {
         strokeBufferCanvas.width = art.width;
@@ -2870,7 +3191,7 @@
         for (let i = 0; i < pts.length; i++) {
           const p0 = i === 0 ? pts[0] : pts[i - 1];
           const p1 = pts[i];
-          drawBrushSegment(strokeBufferCtx, p0, p1, strokeObj, false);
+          drawBrushSegment(strokeBufferCtx, p0, p1, strokeObj, false, i === 0 || i === pts.length - 1);
         }
         applyPixelClipMaskToBuffer();
         paintLayerCtx.drawImage(strokeBufferCanvas, 0, 0);
@@ -2881,7 +3202,7 @@
         for (let i = 0; i < pts.length; i++) {
           const p0 = i === 0 ? pts[0] : pts[i - 1];
           const p1 = pts[i];
-          drawBrushSegment(paintLayerCtx, p0, p1, strokeObj, false);
+          drawBrushSegment(paintLayerCtx, p0, p1, strokeObj, false, i === 0 || i === pts.length - 1);
         }
       }
 
@@ -2890,7 +3211,7 @@
     }
 
     // ==========================================
-    // 5. 局部髒矩形色塊完成度結算（保留真實筆觸不覆蓋純色）
+    // 5. 局部髒矩形色塊完成度結算（自動補滿改為可勾選設定）
     // ==========================================
     function evaluateDirtyPolygonsCompletion() {
       const art = appState.artwork;
@@ -2970,7 +3291,7 @@
             poly.completed = nowCompleted;
             statusChanged = true;
 
-            if (nowCompleted) {
+            if (nowCompleted && appState.settings.autoFillComplete) {
               paintLayerCtx.save();
               paintLayerCtx.globalCompositeOperation = 'destination-over';
               paintLayerCtx.fillStyle = art.palette[poly.colorIndex].hex;
@@ -3056,6 +3377,7 @@
         btn.addEventListener('click', () => {
           appState.isEraser = false;
           appState.selectedColorIndex = idx;
+          appState.brush.isClean = true;
           dipBrushInCurrentColor(true);
           setToolMode('paint');
           updateEraserAndCursorVisuals();
@@ -3082,6 +3404,7 @@
       appState.showPreview = false;
       appState.showRefPhoto = false;
       appState.undoStack = [];
+      appState.recordedStrokes = [];
       appState.strokeDirtyBounds = null;
       appState.hintSearchCursor = 0;
 
@@ -3115,10 +3438,13 @@
 
       buildCollisionMaskAndBBoxes();
       rebuildStaticCaches();
+      appState.brush.isClean = true;
       dipBrushInCurrentColor(true);
+      updateWashWaterUI();
       renderPaletteBar();
       updateProgressAndPaletteUI();
       updateEraserAndCursorVisuals();
+      updateBrushPreviewCanvases();
       resetCameraToFit();
 
       if (broadcastToRoom && collabState.roomCode) {
@@ -3128,21 +3454,28 @@
     }
 
     // ==========================================
-    // 6. 畫布手繪、中鍵拖曳、縮放與工具列互動事件
+    // 6. 畫布手繪、右鍵局部吹風機、中鍵移動、Alt調筆刷與快捷鍵
     // ==========================================
     function setToolMode(mode) {
       appState.toolMode = mode;
       const btnPaint = document.getElementById('btnModePaint');
       const btnPan = document.getElementById('btnModePan');
+      const btnDry = document.getElementById('btnDryPaint');
+
+      btnPaint.className = 'px-2 sm:px-2.5 py-1 rounded-lg text-stone-600 hover:bg-stone-100 text-[11px] sm:text-xs font-medium flex items-center gap-1 transition cursor-pointer';
+      btnPan.className = 'px-2 sm:px-2.5 py-1 rounded-lg text-stone-600 hover:bg-stone-100 text-[11px] sm:text-xs font-medium flex items-center gap-1 transition cursor-pointer';
+      btnDry.className = 'px-2 py-1.5 rounded-xl border border-sky-200 bg-sky-50/80 hover:bg-sky-100 text-sky-900 text-xs font-semibold flex items-center gap-1 transition cursor-pointer shrink-0';
 
       if (mode === 'paint') {
         btnPaint.className = 'px-2 sm:px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition cursor-pointer';
-        btnPan.className = 'px-2 sm:px-2.5 py-1 rounded-lg text-stone-600 hover:bg-stone-100 text-[11px] sm:text-xs font-medium flex items-center gap-1 transition cursor-pointer';
         canvasContainer.style.cursor = 'none';
-      } else {
+      } else if (mode === 'pan') {
         btnPan.className = 'px-2 sm:px-2.5 py-1 rounded-lg bg-stone-800 text-white text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition cursor-pointer';
-        btnPaint.className = 'px-2 sm:px-2.5 py-1 rounded-lg text-stone-600 hover:bg-stone-100 text-[11px] sm:text-xs font-medium flex items-center gap-1 transition cursor-pointer';
         canvasContainer.style.cursor = 'grab';
+        document.getElementById('brushCursorContainer').classList.add('hidden');
+      } else if (mode === 'dryer') {
+        btnDry.className = 'px-2 py-1.5 rounded-xl border-2 border-amber-500 bg-amber-100 text-amber-950 text-xs font-bold flex items-center gap-1 transition cursor-pointer shrink-0 shadow-2xs';
+        canvasContainer.style.cursor = 'crosshair';
         document.getElementById('brushCursorContainer').classList.add('hidden');
       }
     }
@@ -3150,22 +3483,47 @@
     function updateEraserAndCursorVisuals() {
       const btnEraser = document.getElementById('btnEraser');
       const pigmentPath = document.getElementById('brushTipPigment');
-      const footprint = document.getElementById('brushFootprintPreview');
+      const outlineSvg = document.getElementById('brushShapeOutlineSvg');
+      const outlineGroup = document.getElementById('brushShapeOutlineGroup');
 
       if (appState.isEraser) {
         btnEraser.className = 'px-2 py-1.5 rounded-xl border border-rose-500 bg-rose-50 text-rose-700 text-xs font-bold flex items-center gap-1 transition cursor-pointer shadow-2xs shrink-0';
         pigmentPath.setAttribute('fill', '#f43f5e');
       } else {
         btnEraser.className = 'px-2 py-1.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold flex items-center gap-1 transition cursor-pointer shrink-0';
-        const hex = appState.artwork?.palette[appState.selectedColorIndex]?.hex || '#d97706';
-        pigmentPath.setAttribute('fill', hex);
+        if (appState.brush.paintLoad <= 0.02 && appState.brush.isClean) {
+          pigmentPath.setAttribute('fill', '#bae6fd');
+        } else if (Array.isArray(appState.brush.carriedRgb)) {
+          const [cr, cg, cb] = appState.brush.carriedRgb;
+          pigmentPath.setAttribute('fill', `rgb(${Math.round(cr)},${Math.round(cg)},${Math.round(cb)})`);
+        } else {
+          const hex = appState.artwork?.palette[appState.selectedColorIndex]?.hex || '#d97706';
+          pigmentPath.setAttribute('fill', hex);
+        }
       }
 
-      const screenDiameter = Math.max(4, appState.brush.size * appState.camera.scale);
-      footprint.style.width = `${screenDiameter}px`;
-      footprint.style.height = `${screenDiameter}px`;
+      const preset = appState.brush.preset;
+      const drawScale = preset === 'sponge' ? 1.25 : preset === 'fan' ? 1.35 : preset === 'impasto' ? 1.24 : 1.15;
+      const screenDiameter = Math.max(8, appState.brush.size * drawScale * appState.camera.scale);
+      outlineSvg.setAttribute('width', `${screenDiameter}`);
+      outlineSvg.setAttribute('height', `${screenDiameter}`);
 
-      const presetName = BRUSH_PRESETS[appState.brush.preset]?.name || '斜角油畫刮刀';
+      const strokeCol = appState.isEraser ? 'rgba(244,63,94,0.9)' : 'rgba(41,37,36,0.85)';
+      if (appState.isEraser) {
+        outlineGroup.innerHTML = `<circle cx="0" cy="0" r="44" fill="rgba(244,63,94,0.12)" stroke="${strokeCol}" stroke-width="4" />`;
+      } else if (preset === 'impasto') {
+        outlineGroup.innerHTML = `<rect x="-14" y="-46" width="28" height="92" rx="3" transform="rotate(-33)" fill="rgba(255,255,255,0.15)" stroke="${strokeCol}" stroke-width="4" />`;
+      } else if (preset === 'fan') {
+        outlineGroup.innerHTML = `<path d="M -25 0 L 22 -38 A 48 48 0 0 1 22 38 Z" fill="rgba(255,255,255,0.15)" stroke="${strokeCol}" stroke-width="4" />`;
+      } else if (preset === 'sponge') {
+        outlineGroup.innerHTML = `<polygon points="0,-44 26,-34 44,-10 38,22 16,42 -18,40 -40,18 -36,-18" fill="rgba(255,255,255,0.15)" stroke="${strokeCol}" stroke-width="4" />`;
+      } else if (preset === 'watercolor') {
+        outlineGroup.innerHTML = `<circle cx="0" cy="0" r="42" fill="rgba(56,189,248,0.14)" stroke="${strokeCol}" stroke-width="3.5" stroke-dasharray="10 6" />`;
+      } else {
+        outlineGroup.innerHTML = `<ellipse cx="0" cy="0" rx="22" ry="42" fill="rgba(255,255,255,0.15)" stroke="${strokeCol}" stroke-width="4" />`;
+      }
+
+      const presetName = BRUSH_PRESETS[preset]?.name || '斜角油畫刮刀';
       document.getElementById('activePresetNameBadge').textContent = `${presetName} · ${appState.brush.size}px`;
     }
 
@@ -3175,6 +3533,8 @@
       appState.undoStack.push(snap);
       if (appState.undoStack.length > 20) appState.undoStack.shift();
     }
+
+    canvasContainer.addEventListener('contextmenu', (e) => e.preventDefault());
 
     canvasContainer.addEventListener('pointerdown', (e) => {
       if (e.target !== displayCanvas) return;
@@ -3199,13 +3559,37 @@
         return;
       }
 
+      if ((e.altKey || appState.isAltPressed) && e.button === 0) {
+        appState.isAltDragging = true;
+        appState.altDragStart = {
+          x: e.clientX,
+          y: e.clientY,
+          size: appState.brush.size,
+          impasto: appState.brush.impastoStrength
+        };
+        const hud = document.getElementById('altAdjustHud');
+        hud.style.left = `${e.clientX}px`;
+        hud.style.top = `${e.clientY}px`;
+        hud.classList.remove('hidden');
+        canvasContainer.setPointerCapture(e.pointerId);
+        return;
+      }
+
       if (e.button === 1 || appState.isSpacePressed || appState.toolMode === 'pan') {
         e.preventDefault();
         appState.isPanning = true;
-        appState.isMiddleMousePanning = e.button === 1;
         appState.lastPointerScreen = { x: e.clientX, y: e.clientY };
         canvasContainer.style.cursor = 'grabbing';
         canvasContainer.setPointerCapture(e.pointerId);
+        return;
+      }
+
+      if (e.button === 2 || (e.button === 0 && appState.toolMode === 'dryer')) {
+        e.preventDefault();
+        appState.isRightDryerDragging = true;
+        canvasContainer.setPointerCapture(e.pointerId);
+        const artPt = screenToArtCoords(e.clientX, e.clientY);
+        applyLocalizedHairDryerAt(artPt.x, artPt.y);
         return;
       }
 
@@ -3218,18 +3602,35 @@
         document.getElementById('refPhotoText').textContent = '原圖';
       }
 
-      // 每次重新下筆前，將畫筆筆尖還原為目前選定的純色（若落在濕顏料上才會在移動中即時混色）
-      cleanAndResetBrushPigment();
+      if (!appState.isEraser && appState.brush.paintLoad <= 0.02 && appState.brush.isClean) {
+        showToast('筆頭剛洗乾淨、目前沒有沾顏料喔！請按 R 鍵或點「沾顏料」', 'warn');
+        return;
+      }
+
+      if (!appState.brush.carriedRgb) {
+        cleanAndResetBrushPigment(false);
+      }
+
+      const artPt = screenToArtCoords(e.clientX, e.clientY);
+      const isOutsideCanvas = artPt.x < 0 || artPt.y < 0 || artPt.x > appState.artwork.width || artPt.y > appState.artwork.height;
+      if (isOutsideCanvas && appState.settings.matWipeEnabled && !appState.isEraser) {
+        appState.isDrawing = true;
+        appState.lastArtPt = artPt;
+        canvasContainer.setPointerCapture(e.pointerId);
+        appState.brush.paintLoad = Math.max(0, appState.brush.paintLoad - 0.08);
+        updatePaintLoadUI();
+        showToast(`🧻 正在畫布外桌墊刮少顏料（剩餘 ${Math.round(appState.brush.paintLoad * 100)}%）`);
+        return;
+      }
 
       if (!appState.isEraser && appState.brush.paintLoad <= 0.01) {
-        showToast('畫筆顏料已用完（0%），請點擊「沾顏料」或色票重新沾色！', 'warn');
+        showToast('畫筆顏料已用完（0%），請按 R 鍵或點擊「沾顏料」重新沾色！', 'warn');
       }
 
       pushUndoSnapshot();
       appState.isDrawing = true;
       canvasContainer.setPointerCapture(e.pointerId);
 
-      const artPt = screenToArtCoords(e.clientX, e.clientY);
       appState.lastArtPt = artPt;
       appState.lastMidPt = artPt;
       appState.currentStrokePoints = [{ x: Number(artPt.x.toFixed(1)), y: Number(artPt.y.toFixed(1)) }];
@@ -3250,7 +3651,7 @@
       };
 
       const targetCtx = (appState.clipToPolygon && !appState.isEraser) ? strokeBufferCtx : paintLayerCtx;
-      drawBrushSegment(targetCtx, artPt, artPt, style, true);
+      drawBrushSegment(targetCtx, artPt, artPt, style, true, true);
       if (appState.clipToPolygon && !appState.isEraser) applyPixelClipMaskToBuffer();
       requestDisplayRender();
     });
@@ -3282,12 +3683,37 @@
         }
         appState.lastPinchDist = dist;
         appState.lastPinchCenter = center;
+        updateEraserAndCursorVisuals();
         requestDisplayRender();
         return;
       }
 
+      if (appState.isAltDragging) {
+        const dx = e.clientX - appState.altDragStart.x;
+        const dy = e.clientY - appState.altDragStart.y;
+        const newSize = Math.max(2, Math.min(60, Math.round(appState.altDragStart.size + dx * 0.25)));
+        const newImpasto = Math.max(0.3, Math.min(2.2, Number((appState.altDragStart.impasto - dy * 0.008).toFixed(2))));
+
+        appState.brush.size = newSize;
+        appState.brush.impastoStrength = newImpasto;
+        document.getElementById('sliderBrushSize').value = newSize;
+        document.getElementById('brushSizeLabel').textContent = `${newSize} px`;
+        document.getElementById('sliderBrushImpasto').value = Math.round(newImpasto * 100);
+        document.getElementById('brushImpastoLabel').textContent = `${Math.round(newImpasto * 100)}%`;
+
+        const circle = document.getElementById('altAdjustCircle');
+        const label = document.getElementById('altAdjustLabel');
+        const diam = Math.max(8, newSize * appState.camera.scale);
+        circle.style.width = `${diam}px`;
+        circle.style.height = `${diam}px`;
+        label.textContent = `粗細 ${newSize}px · 厚塗 ${Math.round(newImpasto * 100)}%`;
+        updateEraserAndCursorVisuals();
+        updateBrushPreviewCanvases();
+        return;
+      }
+
       const brushCursor = document.getElementById('brushCursorContainer');
-      if (e.pointerType !== 'touch' && appState.toolMode === 'paint' && !appState.isPanning) {
+      if (e.pointerType !== 'touch' && appState.toolMode === 'paint' && !appState.isPanning && !appState.isRightDryerDragging) {
         brushCursor.classList.remove('hidden');
         brushCursor.style.left = `${e.clientX}px`;
         brushCursor.style.top = `${e.clientY}px`;
@@ -3297,6 +3723,11 @@
 
       const artPt = screenToArtCoords(e.clientX, e.clientY);
       broadcastCursorPosition(artPt.x, artPt.y);
+
+      if (appState.isRightDryerDragging) {
+        applyLocalizedHairDryerAt(artPt.x, artPt.y);
+        return;
+      }
 
       if (appState.isPanning && appState.activePointers.size <= 1) {
         const dx = e.clientX - appState.lastPointerScreen.x;
@@ -3309,6 +3740,15 @@
       }
 
       if (!appState.isDrawing || !appState.artwork) return;
+
+      const isOutsideCanvas = artPt.x < 0 || artPt.y < 0 || artPt.x > appState.artwork.width || artPt.y > appState.artwork.height;
+      if (isOutsideCanvas && appState.settings.matWipeEnabled && !appState.isEraser) {
+        const d = Math.hypot(artPt.x - appState.lastArtPt.x, artPt.y - appState.lastArtPt.y);
+        appState.lastArtPt = artPt;
+        appState.brush.paintLoad = Math.max(0, appState.brush.paintLoad - d * 0.0045);
+        updatePaintLoadUI();
+        return;
+      }
 
       const colorHex = appState.artwork.palette[appState.selectedColorIndex]?.hex || '#d97706';
       const style = {
@@ -3325,7 +3765,7 @@
         y: (appState.lastArtPt.y + artPt.y) * 0.5
       };
       const targetCtx = (appState.clipToPolygon && !appState.isEraser) ? strokeBufferCtx : paintLayerCtx;
-      drawBrushSegment(targetCtx, appState.lastMidPt, midPt, style, true);
+      drawBrushSegment(targetCtx, appState.lastMidPt, midPt, style, true, false);
       if (appState.clipToPolygon && !appState.isEraser) applyPixelClipMaskToBuffer();
 
       appState.lastArtPt = artPt;
@@ -3343,9 +3783,21 @@
         appState.lastPinchCenter = null;
       }
 
+      if (appState.isAltDragging) {
+        appState.isAltDragging = false;
+        document.getElementById('altAdjustHud').classList.add('hidden');
+        return;
+      }
+
+      if (appState.isRightDryerDragging) {
+        appState.isRightDryerDragging = false;
+        appState.dryerNozzlePos = null;
+        requestDisplayRender();
+        return;
+      }
+
       if (appState.isPanning && appState.activePointers.size === 0) {
         appState.isPanning = false;
-        appState.isMiddleMousePanning = false;
         canvasContainer.style.cursor = appState.toolMode === 'pan' ? 'grab' : 'none';
         return;
       }
@@ -3353,13 +3805,27 @@
       if (!appState.isDrawing) return;
       appState.isDrawing = false;
 
+      if (appState.artwork && appState.lastMidPt && appState.lastArtPt) {
+        const colorHex = appState.artwork.palette[appState.selectedColorIndex]?.hex || '#d97706';
+        const style = {
+          size: appState.brush.size,
+          colorHex,
+          opacity: appState.brush.opacity,
+          bristle: appState.brush.bristle,
+          preset: appState.brush.preset,
+          isEraser: appState.isEraser
+        };
+        const targetCtx = (appState.clipToPolygon && !appState.isEraser) ? strokeBufferCtx : paintLayerCtx;
+        drawBrushSegment(targetCtx, appState.lastMidPt, appState.lastArtPt, style, true, true);
+      }
+
       if (appState.clipToPolygon && !appState.isEraser && appState.artwork) {
         applyPixelClipMaskToBuffer();
         paintLayerCtx.drawImage(strokeBufferCanvas, 0, 0);
         strokeBufferCtx.clearRect(0, 0, appState.artwork.width, appState.artwork.height);
       }
 
-      if (collabState.roomCode && !battleState.active && appState.currentStrokePoints.length > 0) {
+      if (appState.currentStrokePoints.length > 0) {
         const strokePayload = {
           points: appState.currentStrokePoints,
           size: appState.brush.size,
@@ -3369,11 +3835,17 @@
           preset: appState.brush.preset,
           isEraser: appState.isEraser,
           isClipped: appState.clipToPolygon,
-          targetColorIndex: appState.selectedColorIndex
+          targetColorIndex: appState.selectedColorIndex,
+          paintLoad: Math.max(0.35, appState.brush.paintLoad)
         };
-        collabState.historyStrokes.push(strokePayload);
-        if (collabState.historyStrokes.length > 400) collabState.historyStrokes.shift();
-        broadcastNewStroke(strokePayload);
+        appState.recordedStrokes.push(strokePayload);
+        if (appState.recordedStrokes.length > 600) appState.recordedStrokes.shift();
+
+        if (collabState.roomCode && !battleState.active) {
+          collabState.historyStrokes.push(strokePayload);
+          if (collabState.historyStrokes.length > 400) collabState.historyStrokes.shift();
+          broadcastNewStroke(strokePayload);
+        }
       }
 
       evaluateDirtyPolygonsCompletion();
@@ -3402,10 +3874,24 @@
       requestDisplayRender();
     }, { passive: false });
 
+    // 快捷鍵：R 鍵重新沾顏料、W 鍵洗筆、Space 鍵移動視角
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' && !e.repeat && document.activeElement?.tagName !== 'INPUT') {
+      if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'SELECT') return;
+      if (e.code === 'Space' && !e.repeat) {
         appState.isSpacePressed = true;
         canvasContainer.style.cursor = 'grab';
+      } else if (e.code === 'KeyW' && !e.repeat && !e.ctrlKey && !e.metaKey) {
+        appState.isEraser = false;
+        setToolMode('paint');
+        washBrushInCup();
+      } else if (e.code === 'KeyR' && !e.repeat && !e.ctrlKey && !e.metaKey) {
+        appState.isEraser = false;
+        setToolMode('paint');
+        dipBrushInCurrentColor(false);
+        updateEraserAndCursorVisuals();
+        renderPaletteBar();
+        rebuildDynamicOverlayCaches();
+        requestDisplayRender();
       }
     });
     window.addEventListener('keyup', (e) => {
@@ -3482,6 +3968,7 @@
       }
       const prevSnap = appState.undoStack.pop();
       paintLayerCtx.putImageData(prevSnap, 0, 0);
+      appState.recordedStrokes.pop();
       appState.strokeDirtyBounds = { minX: 0, minY: 0, maxX: appState.artwork.width - 1, maxY: appState.artwork.height - 1 };
       evaluateDirtyPolygonsCompletion();
       requestDisplayRender();
@@ -3507,7 +3994,9 @@
       impastoReliefCtx.clearRect(0, 0, appState.artwork.width, appState.artwork.height);
       if (appState.wetnessMap) appState.wetnessMap.fill(0);
       if (appState.thicknessMap) appState.thicknessMap.fill(0);
-      cleanAndResetBrushPigment();
+      appState.recordedStrokes = [];
+      appState.brush.isClean = true;
+      cleanAndResetBrushPigment(false);
       appState.artwork.polygons.forEach(p => { p.completed = false; });
       rebuildDynamicOverlayCaches();
       updateProgressAndPaletteUI();
@@ -3537,9 +4026,13 @@
     document.getElementById('btnExport').addEventListener('click', exportFinalPNG);
     document.getElementById('btnBannerDownload').addEventListener('click', exportFinalPNG);
 
+    // 筆刷面板與滑桿事件
     const brushPopover = document.getElementById('brushPopover');
     document.getElementById('btnToggleBrushPopover').addEventListener('click', () => {
       brushPopover.classList.toggle('hidden');
+      if (!brushPopover.classList.contains('hidden')) {
+        updateBrushPreviewCanvases();
+      }
     });
     document.getElementById('btnCloseBrushPopover').addEventListener('click', () => {
       brushPopover.classList.add('hidden');
@@ -3547,29 +4040,33 @@
 
     document.querySelectorAll('.brush-preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const key = btn.dataset.preset;
-        const p = BRUSH_PRESETS[key];
-        if (!p) return;
-        appState.isEraser = false;
-        appState.brush.preset = key;
-        appState.brush.size = p.size;
-        appState.brush.opacity = p.opacity;
-        appState.brush.bristle = p.bristle;
+        const presetKey = btn.dataset.preset;
+        const cfg = BRUSH_PRESETS[presetKey];
+        if (!cfg) return;
 
-        document.getElementById('sliderBrushSize').value = p.size;
-        document.getElementById('brushSizeLabel').textContent = `${p.size} px`;
-        document.getElementById('sliderBrushOpacity').value = Math.round(p.opacity * 100);
-        document.getElementById('brushOpacityLabel').textContent = `${Math.round(p.opacity * 100)}%`;
-        document.getElementById('sliderBrushBristle').value = Math.round(p.bristle * 100);
-        document.getElementById('brushBristleLabel').textContent = `${Math.round(p.bristle * 100)}%`;
+        appState.isEraser = false;
+        setToolMode('paint');
+        appState.brush.preset = presetKey;
+        appState.brush.size = cfg.size;
+        appState.brush.opacity = cfg.opacity;
+        appState.brush.bristle = cfg.bristle;
+
+        document.getElementById('sliderBrushSize').value = cfg.size;
+        document.getElementById('brushSizeLabel').textContent = `${cfg.size} px`;
+        document.getElementById('sliderBrushOpacity').value = Math.round(cfg.opacity * 100);
+        document.getElementById('brushOpacityLabel').textContent = `${Math.round(cfg.opacity * 100)}%`;
+        document.getElementById('sliderBrushBristle').value = Math.round(cfg.bristle * 100);
+        document.getElementById('brushBristleLabel').textContent = `${Math.round(cfg.bristle * 100)}%`;
 
         document.querySelectorAll('.brush-preset-btn').forEach(b => {
-          b.className = b === btn
-            ? 'brush-preset-btn px-2.5 py-2 rounded-xl border border-amber-500 bg-amber-50/80 text-left transition cursor-pointer'
-            : 'brush-preset-btn px-2.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-left transition cursor-pointer';
+          b.className = 'brush-preset-btn px-2.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-left transition cursor-pointer';
+          if (b.dataset.preset === 'watercolor') b.classList.add('col-span-2', 'flex', 'items-center', 'justify-between');
         });
+        btn.className = 'brush-preset-btn px-2.5 py-2 rounded-xl border border-amber-500 bg-amber-50/80 text-left transition cursor-pointer';
+        if (presetKey === 'watercolor') btn.classList.add('col-span-2', 'flex', 'items-center', 'justify-between');
 
         updateEraserAndCursorVisuals();
+        updateBrushPreviewCanvases();
         renderPaletteBar();
       });
     });
@@ -3578,31 +4075,37 @@
       appState.brush.size = Number(e.target.value);
       document.getElementById('brushSizeLabel').textContent = `${appState.brush.size} px`;
       updateEraserAndCursorVisuals();
+      updateBrushPreviewCanvases();
+    });
+    document.getElementById('sliderBrushImpasto').addEventListener('input', (e) => {
+      const pct = Number(e.target.value);
+      appState.brush.impastoStrength = pct / 100;
+      document.getElementById('brushImpastoLabel').textContent = `${pct}%`;
+      if (appState.artwork) {
+        updateImpastoReliefForBounds({ minX: 0, minY: 0, maxX: appState.artwork.width - 1, maxY: appState.artwork.height - 1 });
+        requestDisplayRender();
+      }
+    });
+    document.getElementById('sliderEndRidge').addEventListener('input', (e) => {
+      const pct = Number(e.target.value);
+      appState.brush.endRidgeStrength = pct / 100;
+      document.getElementById('brushEndRidgeLabel').textContent = `${pct}%`;
+    });
+    document.getElementById('sliderDepleteRate').addEventListener('input', (e) => {
+      const pct = Number(e.target.value);
+      appState.brush.depleteMultiplier = pct / 100;
+      document.getElementById('brushDepleteLabel').textContent = `${(pct / 100).toFixed(1)}x`;
     });
     document.getElementById('sliderBrushOpacity').addEventListener('input', (e) => {
-      const val = Number(e.target.value);
-      appState.brush.opacity = val / 100;
-      document.getElementById('brushOpacityLabel').textContent = `${val}%`;
+      const pct = Number(e.target.value);
+      appState.brush.opacity = pct / 100;
+      document.getElementById('brushOpacityLabel').textContent = `${pct}%`;
     });
     document.getElementById('sliderBrushBristle').addEventListener('input', (e) => {
-      const val = Number(e.target.value);
-      appState.brush.bristle = val / 100;
-      document.getElementById('brushBristleLabel').textContent = `${val}%`;
-    });
-
-    document.querySelectorAll('.quick-size-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const sz = Number(btn.dataset.quickSize);
-        appState.brush.size = sz;
-        document.getElementById('sliderBrushSize').value = sz;
-        document.getElementById('brushSizeLabel').textContent = `${sz} px`;
-        document.querySelectorAll('.quick-size-btn').forEach(b => {
-          b.className = b === btn
-            ? 'quick-size-btn w-6 h-6 rounded-lg flex items-center justify-center bg-white text-amber-700 shadow-2xs transition cursor-pointer'
-            : 'quick-size-btn w-6 h-6 rounded-lg flex items-center justify-center text-stone-600 hover:bg-white transition cursor-pointer';
-        });
-        updateEraserAndCursorVisuals();
-      });
+      const pct = Number(e.target.value);
+      appState.brush.bristle = pct / 100;
+      document.getElementById('brushBristleLabel').textContent = `${pct}%`;
+      updateBrushPreviewCanvases();
     });
 
     document.getElementById('btnEraser').addEventListener('click', () => {
@@ -3624,14 +4127,99 @@
       requestDisplayRender();
     });
 
+    document.getElementById('btnWashBrush').addEventListener('click', () => {
+      appState.isEraser = false;
+      setToolMode('paint');
+      washBrushInCup();
+    });
+
     document.getElementById('btnDryPaint').addEventListener('click', () => {
-      runHairDryerCure();
+      if (appState.toolMode === 'dryer') {
+        setToolMode('paint');
+        appState.dryerNozzlePos = null;
+        requestDisplayRender();
+        showToast('已切回畫筆塗鴉模式');
+      } else {
+        setToolMode('dryer');
+        showToast('已切換為局部吹風機！在濕潤處塗抹可一點一點吹乾定型（平時按住滑鼠右鍵也可直接吹）', 'success');
+      }
     });
 
     // ==========================================
-    // 7. 圖庫彈窗與照片上傳 SLIC 轉換事件綁定
+    // 7. 畫室設定彈窗、圖庫瀏覽與照片轉換互動
     // ==========================================
+    const settingsModal = document.getElementById('settingsModal');
+    document.getElementById('btnOpenSettings').addEventListener('click', () => {
+      settingsModal.classList.remove('hidden');
+    });
+    document.getElementById('btnCloseSettings').addEventListener('click', () => {
+      settingsModal.classList.add('hidden');
+    });
+
+    document.getElementById('chkAutoFillComplete').addEventListener('change', (e) => {
+      appState.settings.autoFillComplete = e.target.checked;
+      showToast(e.target.checked ? '已開啟「自動補滿達標色塊」' : '已關閉自動補滿，保留純手工筆觸');
+    });
+
+    document.getElementById('chkShowWireframe').addEventListener('change', (e) => {
+      appState.settings.showWireframe = e.target.checked;
+      rebuildDynamicOverlayCaches();
+      requestDisplayRender();
+    });
+
+    document.getElementById('chkMatWipeEnabled').addEventListener('change', (e) => {
+      appState.settings.matWipeEnabled = e.target.checked;
+    });
+
     const galleryModal = document.getElementById('galleryModal');
+
+    function renderPresetGalleryCards() {
+      const grid = document.getElementById('presetGalleryGrid');
+      grid.innerHTML = '';
+
+      PRESET_ARTWORKS.forEach(item => {
+        const previewArt = item.generate('standard');
+        const thumbCanvas = document.createElement('canvas');
+        thumbCanvas.width = 240;
+        thumbCanvas.height = 240;
+        const tCtx = thumbCanvas.getContext('2d');
+        tCtx.scale(240 / previewArt.width, 240 / previewArt.height);
+        for (const poly of previewArt.polygons) {
+          tCtx.fillStyle = previewArt.palette[poly.colorIndex]?.hex || '#ccc';
+          drawPolyPath(tCtx, poly.points);
+          tCtx.fill();
+        }
+
+        const card = document.createElement('div');
+        card.className = 'group rounded-2xl border border-stone-200 hover:border-amber-400 bg-stone-50/60 overflow-hidden flex flex-col transition cursor-pointer shadow-2xs hover:shadow-md';
+        card.innerHTML = `
+          <div class="relative aspect-square w-full bg-white overflow-hidden">
+            <img src="${thumbCanvas.toDataURL()}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+            <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-stone-900/75 text-white text-[10px] font-semibold backdrop-blur-xs">${item.tag}</span>
+          </div>
+          <div class="p-3.5 flex items-center justify-between">
+            <div>
+              <h4 class="text-sm font-bold text-stone-800">${item.title}</h4>
+              <p class="text-[11px] text-stone-500 mt-0.5">${item.subtitle}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-800 text-xs font-semibold group-hover:bg-amber-600 group-hover:text-white transition">開始</span>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          const fullArt = item.generate(appState.presetDensity);
+          loadArtwork(fullArt, {
+            type: 'preset',
+            presetId: item.id,
+            density: appState.presetDensity,
+            title: item.title
+          }, true);
+          galleryModal.classList.add('hidden');
+          showToast(`已載入《${item.title}》（共 ${fullArt.polygons.length} 個色塊）`, 'success');
+        });
+        grid.appendChild(card);
+      });
+    }
+
     document.getElementById('btnOpenGallery').addEventListener('click', () => {
       renderPresetGalleryCards();
       galleryModal.classList.remove('hidden');
@@ -3644,10 +4232,9 @@
       btn.addEventListener('click', () => {
         appState.presetDensity = btn.dataset.density;
         document.querySelectorAll('.density-btn').forEach(b => {
-          b.className = b === btn
-            ? 'density-btn px-2.5 py-1 rounded-lg bg-white text-amber-700 font-bold shadow-2xs transition cursor-pointer'
-            : 'density-btn px-2.5 py-1 rounded-lg text-stone-600 hover:bg-white font-medium transition cursor-pointer';
+          b.className = 'density-btn px-2.5 py-1 rounded-lg text-stone-600 hover:bg-white font-medium transition cursor-pointer';
         });
+        btn.className = 'density-btn px-2.5 py-1 rounded-lg bg-white text-amber-700 font-bold shadow-2xs transition cursor-pointer';
       });
     });
 
@@ -3655,10 +4242,9 @@
       btn.addEventListener('click', () => {
         appState.segMode = btn.dataset.segMode;
         document.querySelectorAll('.seg-mode-btn').forEach(b => {
-          b.className = b === btn
-            ? 'seg-mode-btn px-3 py-2.5 rounded-xl border-2 border-amber-600 bg-white text-left transition cursor-pointer shadow-2xs'
-            : 'seg-mode-btn px-3 py-2.5 rounded-xl border border-stone-200 bg-white/80 hover:bg-white text-left transition cursor-pointer';
+          b.className = 'seg-mode-btn px-3 py-2.5 rounded-xl border border-stone-200 bg-white/80 hover:bg-white text-left transition cursor-pointer';
         });
+        btn.className = 'seg-mode-btn px-3 py-2.5 rounded-xl border-2 border-amber-600 bg-white text-left transition cursor-pointer shadow-2xs';
       });
     });
 
@@ -3666,811 +4252,826 @@
       document.getElementById('colorCountVal').textContent = `${e.target.value} 色`;
     });
     document.getElementById('customPolyCount').addEventListener('input', (e) => {
-      const val = Number(e.target.value);
-      const desc = val >= 2200 ? '超精細大師級' : val >= 1400 ? '極致精細' : '標準細膩';
-      document.getElementById('polyCountVal').textContent = `${val} 塊 (${desc})`;
+      const v = Number(e.target.value);
+      const desc = v >= 2200 ? '超精細大師級' : v >= 1300 ? '極致精細' : v >= 800 ? '精緻細節' : '簡約色塊';
+      document.getElementById('polyCountVal').textContent = `${v} 塊 (${desc})`;
     });
-
-    function renderPresetGalleryCards() {
-      const grid = document.getElementById('presetGalleryGrid');
-      grid.innerHTML = '';
-
-      PRESET_ARTWORKS.forEach(item => {
-        const previewArt = item.generate('standard');
-        const thumb = document.createElement('canvas');
-        thumb.width = previewArt.width;
-        thumb.height = previewArt.height;
-        const tCtx = thumb.getContext('2d');
-        for (const poly of previewArt.polygons) {
-          tCtx.fillStyle = previewArt.palette[poly.colorIndex]?.hex || '#ccc';
-          drawPolyPath(tCtx, poly.points);
-          tCtx.fill();
-        }
-
-        const card = document.createElement('div');
-        card.className = 'group rounded-2xl border border-stone-200 bg-stone-50/70 hover:bg-white hover:border-amber-400 hover:shadow-md p-3 flex items-center gap-3.5 transition cursor-pointer';
-        card.innerHTML = `
-          <img src="${thumb.toDataURL()}" alt="${item.title}" class="w-20 h-20 rounded-xl object-cover border border-stone-200 shrink-0 shadow-2xs" />
-          <div class="flex-1 min-w-0">
-            <span class="inline-block px-2 py-0.5 rounded-md bg-amber-100/80 text-amber-800 text-[10px] font-bold mb-1">${item.tag}</span>
-            <h4 class="text-sm font-bold text-stone-800 group-hover:text-amber-700 truncate">${item.title}</h4>
-            <p class="text-xs text-stone-500 mt-0.5 truncate">${item.subtitle}</p>
-          </div>
-        `;
-        card.addEventListener('click', () => {
-          const art = item.generate(appState.presetDensity);
-          loadArtwork(art, {
-            type: 'preset',
-            presetId: item.id,
-            density: appState.presetDensity,
-            title: item.title
-          }, true);
-          galleryModal.classList.add('hidden');
-          showToast(`已載入《${item.title}》`, 'success');
-        });
-        grid.appendChild(card);
-      });
-    }
 
     document.getElementById('imageUploadInput').addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
 
+      const msgEl = document.getElementById('uploadProcessingMsg');
+      const stepTxt = document.getElementById('uploadProcessingStepText');
+      const progBar = document.getElementById('uploadProgressBar');
+      msgEl.classList.remove('hidden');
+      progBar.style.width = '5%';
+
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = async () => {
-          const msgBox = document.getElementById('uploadProcessingMsg');
-          const stepTxt = document.getElementById('uploadProcessingStepText');
-          const progBar = document.getElementById('uploadProgressBar');
-          msgBox.classList.remove('hidden');
-
           const targetColors = Number(document.getElementById('customColorCount').value);
           const targetPolys = Number(document.getElementById('customPolyCount').value);
+          const cleanName = file.name.replace(/\.[^/.]+$/, '') || '自訂照片畫作';
 
-          try {
-            const convertedArt = await runClassicPaintByNumbersEngine(
-              img, targetColors, targetPolys, appState.segMode,
-              (pct, label) => {
-                progBar.style.width = `${pct}%`;
-                stepTxt.textContent = label;
-              }
-            );
-            const cleanName = file.name.replace(/\.[^/.]+$/, '') || '自訂照片畫作';
-            loadArtwork(convertedArt, {
-              type: 'custom',
-              title: cleanName,
-              referenceImage: img
-            }, true);
-            galleryModal.classList.add('hidden');
-            showToast(`轉換完成！共 ${convertedArt.polygons.length} 個精細色塊`, 'success');
-          } catch (err) {
-            console.error(err);
-            showToast('照片轉換時發生錯誤，請嘗試較小的解析度', 'warn');
-          } finally {
-            msgBox.classList.add('hidden');
-            e.target.value = '';
-          }
+          const generatedArt = await runClassicPaintByNumbersEngine(
+            img,
+            targetColors,
+            targetPolys,
+            appState.segMode,
+            (pct, text) => {
+              progBar.style.width = `${pct}%`;
+              stepTxt.textContent = text;
+            }
+          );
+
+          msgEl.classList.add('hidden');
+          galleryModal.classList.add('hidden');
+          loadArtwork(generatedArt, {
+            type: 'custom',
+            title: cleanName,
+            referenceImage: img
+          }, true);
+          showToast(`轉換完成！共 ${generatedArt.polygons.length} 個色塊，可點左上「原圖」隨時對照`, 'success');
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
+      e.target.value = '';
     });
 
     // ==========================================
-    // 8. 多人即時連線協作引擎（WebRTC PeerJS 跨裝置 + BroadcastChannel 同源跨分頁）
+    // 8. 美術館典藏展示與縮時繪畫過程重播
     // ==========================================
-    const collabState = {
-      sessionId: 'p_' + Math.random().toString(36).substring(2, 9),
-      playerName: '畫家_' + Math.floor(100 + Math.random() * 900),
-      playerColor: '#d97706',
-      roomCode: null,
-      isHost: false,
-      peer: null,
-      hostConn: null,
-      guestConns: new Map(),
-      bc: null,
-      players: {},
-      historyStrokes: [],
-      lastCursorSentAt: 0
-    };
+    const showcaseModal = document.getElementById('showcaseModal');
+    let replayTimerId = null;
 
-    document.getElementById('playerNameInput').value = collabState.playerName;
-    document.getElementById('playerNameInput').addEventListener('input', (e) => {
-      collabState.playerName = e.target.value.trim() || '匿名畫家';
-      if (collabState.roomCode) {
-        collabState.players[collabState.sessionId] = {
+    function renderShowcaseSnapshot() {
+      const art = appState.artwork;
+      const sc = document.getElementById('showcaseCanvas');
+      if (!art || !sc) return;
+
+      sc.width = art.width;
+      sc.height = art.height;
+      const ctx = sc.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, art.width, art.height);
+      ctx.drawImage(paintLayerCanvas, 0, 0);
+      ctx.drawImage(impastoReliefCanvas, 0, 0);
+
+      const doneCount = art.polygons.filter(p => p.completed).length;
+      const pct = art.polygons.length > 0 ? Math.round((doneCount / art.polygons.length) * 100) : 0;
+      document.getElementById('showcaseTitle').textContent = `《${appState.artworkMeta.title}》典藏展示`;
+      document.getElementById('showcaseStatCompletion').textContent = `${pct}%`;
+      document.getElementById('showcaseStatStrokes').textContent = `${appState.recordedStrokes.length} 筆`;
+    }
+
+    document.getElementById('btnOpenShowcase').addEventListener('click', () => {
+      renderShowcaseSnapshot();
+      showcaseModal.classList.remove('hidden');
+    });
+    document.getElementById('btnBannerShowcase').addEventListener('click', () => {
+      renderShowcaseSnapshot();
+      showcaseModal.classList.remove('hidden');
+    });
+    document.getElementById('btnCloseShowcase').addEventListener('click', () => {
+      if (replayTimerId) {
+        clearInterval(replayTimerId);
+        replayTimerId = null;
+      }
+      showcaseModal.classList.add('hidden');
+    });
+
+    document.getElementById('btnPlayTimelapse').addEventListener('click', () => {
+      const art = appState.artwork;
+      const sc = document.getElementById('showcaseCanvas');
+      const strokes = appState.recordedStrokes;
+      if (!art || !sc) return;
+
+      if (strokes.length === 0) {
+        showToast('目前還沒有繪畫筆觸紀錄，先在畫布上畫幾筆吧！', 'warn');
+        return;
+      }
+
+      if (replayTimerId) {
+        clearInterval(replayTimerId);
+        replayTimerId = null;
+      }
+
+      sc.width = art.width;
+      sc.height = art.height;
+      const ctx = sc.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, art.width, art.height);
+
+      let idx = 0;
+      const total = strokes.length;
+      const label = document.getElementById('replayProgressLabel');
+      const stepBatch = Math.max(1, Math.ceil(total / 80));
+
+      replayTimerId = setInterval(() => {
+        for (let b = 0; b < stepBatch && idx < total; b++, idx++) {
+          const st = strokes[idx];
+          const pts = st.points;
+          for (let i = 0; i < pts.length; i++) {
+            const p0 = i === 0 ? pts[0] : pts[i - 1];
+            const p1 = pts[i];
+            drawBrushSegment(ctx, p0, p1, st, false, i === 0 || i === pts.length - 1);
+          }
+        }
+        label.textContent = `${Math.round((idx / total) * 100)}%`;
+        if (idx >= total) {
+          clearInterval(replayTimerId);
+          replayTimerId = null;
+          ctx.drawImage(impastoReliefCanvas, 0, 0);
+          label.textContent = '播放完畢';
+        }
+      }, 30);
+    });
+
+    document.getElementById('btnDownloadFramedPoster').addEventListener('click', () => {
+      const art = appState.artwork;
+      if (!art) return;
+      const pad = 48;
+      const footerH = 64;
+      const poster = document.createElement('canvas');
+      poster.width = art.width + pad * 2;
+      poster.height = art.height + pad * 2 + footerH;
+      const ctx = poster.getContext('2d');
+
+      ctx.fillStyle = '#292524';
+      ctx.fillRect(0, 0, poster.width, poster.height);
+      ctx.fillStyle = '#faf8f5';
+      ctx.fillRect(pad - 14, pad - 14, art.width + 28, art.height + 28);
+
+      ctx.drawImage(paintLayerCanvas, pad, pad);
+      ctx.drawImage(impastoReliefCanvas, pad, pad);
+
+      ctx.fillStyle = '#f5f5f4';
+      ctx.font = 'bold 20px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`《${appState.artworkMeta.title}》 · 色塊時光油畫工作室`, poster.width * 0.5, art.height + pad + 42);
+
+      const link = document.createElement('a');
+      link.download = `${appState.artworkMeta.title}_美術館典藏裱框.png`;
+      link.href = poster.toDataURL('image/png');
+      link.click();
+      showToast('已下載美術館裱框典藏海報！', 'success');
+    });
+
+    document.getElementById('btnCopyBragText').addEventListener('click', () => {
+      const art = appState.artwork;
+      if (!art) return;
+      const done = art.polygons.filter(p => p.completed).length;
+      const pct = art.polygons.length > 0 ? Math.round((done / art.polygons.length) * 100) : 0;
+      const text = `我在【色塊時光】用斜角油畫刮刀手繪了《${appState.artworkMeta.title}》（完成度 ${pct}%，共揮灑 ${appState.recordedStrokes.length} 筆立體厚塗筆觸）！`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('已複製炫耀分享文案到剪貼簿！', 'success');
+    });
+
+    // ==========================================
+    // 9. 多人即時連線協作（含 WebRTC IP 隱私中繼防護 + 限時競賽）
+    // ==========================================
+    const PEER_ID_PREFIX = 'palette_studio_v3_';
+    const ICE_STUN_SERVERS = [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' }
+    ];
+
+    function buildSafeRtcConfiguration() {
+      if (collabState.hideIpRelayOnly) {
+        const turnUrl = (collabState.turnServer.url || '').trim();
+        if (!turnUrl) {
+          return null;
+        }
+        const iceEntry = { urls: turnUrl };
+        if (collabState.turnServer.username) iceEntry.username = collabState.turnServer.username.trim();
+        if (collabState.turnServer.credential) iceEntry.credential = collabState.turnServer.credential.trim();
+        return {
+          iceServers: [iceEntry],
+          iceTransportPolicy: 'relay'
+        };
+      }
+      return { iceServers: ICE_STUN_SERVERS };
+    }
+
+    document.getElementById('chkHideIpRelayOnly').addEventListener('change', (e) => {
+      collabState.hideIpRelayOnly = e.target.checked;
+      document.getElementById('turnConfigBox').classList.toggle('hidden', !e.target.checked);
+    });
+    document.getElementById('turnUrlInput').addEventListener('input', (e) => {
+      collabState.turnServer.url = e.target.value;
+    });
+    document.getElementById('turnUserInput').addEventListener('input', (e) => {
+      collabState.turnServer.username = e.target.value;
+    });
+    document.getElementById('turnPassInput').addEventListener('input', (e) => {
+      collabState.turnServer.credential = e.target.value;
+    });
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    function sendNetMessage(payload) {
+      const msg = { ...payload, senderId: collabState.sessionId, roomCode: collabState.roomCode };
+      if (collabState.bc) {
+        collabState.bc.postMessage(msg);
+      }
+      if (collabState.isHost) {
+        collabState.guestConns.forEach(conn => {
+          if (conn && conn.open) conn.send(msg);
+        });
+      } else if (collabState.hostConn && collabState.hostConn.open) {
+        collabState.hostConn.send(msg);
+      }
+    }
+
+    function relayToOtherGuests(msg, excludePeerId) {
+      if (!collabState.isHost) return;
+      collabState.guestConns.forEach((conn, peerId) => {
+        if (peerId !== excludePeerId && conn && conn.open) {
+          conn.send(msg);
+        }
+      });
+    }
+
+    function updateCollabDebugLabel(text) {
+      const el = document.getElementById('roomSyncDebugInfo');
+      if (el) el.textContent = text;
+    }
+
+    function handleIncomingNetMessage(msg, sourceConn = null) {
+      if (!msg || !msg.type || msg.senderId === collabState.sessionId) return;
+
+      if (collabState.isHost && sourceConn) {
+        relayToOtherGuests(msg, sourceConn.peer);
+      }
+
+      if (msg.type === 'hello') {
+        collabState.players[msg.senderId] = {
+          name: String(msg.name || '畫家').slice(0, 12),
+          color: /^#[0-9a-fA-F]{6}$/.test(msg.color) ? msg.color : '#d97706',
+          lastSeen: Date.now()
+        };
+        updateCollabUI();
+        if (collabState.isHost) {
+          broadcastRoomFullState(sourceConn);
+        }
+      } else if (msg.type === 'request_sync') {
+        if (collabState.isHost) {
+          broadcastRoomFullState(sourceConn);
+        }
+      } else if (msg.type === 'full_state') {
+        if (msg.players) {
+          Object.assign(collabState.players, msg.players);
+          collabState.players[collabState.sessionId] = {
+            name: collabState.playerName,
+            color: collabState.playerColor,
+            lastSeen: Date.now()
+          };
+          updateCollabUI();
+        }
+        if (msg.artworkPayload) {
+          const incomingJson = JSON.stringify(msg.artworkPayload.meta);
+          const currentJson = JSON.stringify(appState.artworkMeta);
+          if (incomingJson !== currentJson) {
+            if (msg.artworkPayload.meta.type === 'preset') {
+              const preset = PRESET_ARTWORKS.find(p => p.id === msg.artworkPayload.meta.presetId) || PRESET_ARTWORKS[0];
+              const artObj = preset.generate(msg.artworkPayload.meta.density || 'fine');
+              loadArtwork(artObj, msg.artworkPayload.meta, false);
+            } else if (msg.artworkPayload.customArt) {
+              loadArtwork(msg.artworkPayload.customArt, msg.artworkPayload.meta, false);
+            }
+          }
+        }
+        if (Array.isArray(msg.strokes)) {
+          paintLayerCtx.clearRect(0, 0, appState.artwork.width, appState.artwork.height);
+          impastoReliefCtx.clearRect(0, 0, appState.artwork.width, appState.artwork.height);
+          if (appState.wetnessMap) appState.wetnessMap.fill(0);
+          if (appState.thicknessMap) appState.thicknessMap.fill(0);
+          appState.artwork.polygons.forEach(p => { p.completed = false; });
+          collabState.historyStrokes = [...msg.strokes];
+          msg.strokes.forEach(st => replayRemoteStroke(st));
+          updateCollabDebugLabel(`已同步雲端畫布（共 ${msg.strokes.length} 筆筆觸）`);
+        }
+      } else if (msg.type === 'stroke') {
+        collabState.historyStrokes.push(msg.stroke);
+        replayRemoteStroke(msg.stroke);
+      } else if (msg.type === 'cursor') {
+        collabState.players[msg.senderId] = {
+          name: String(msg.name || '畫家').slice(0, 12),
+          color: /^#[0-9a-fA-F]{6}$/.test(msg.color) ? msg.color : '#d97706',
+          lastSeen: Date.now()
+        };
+        renderRemoteCursor(msg.senderId, msg.name, msg.color, msg.x, msg.y);
+      } else if (msg.type === 'battle_start') {
+        startBattleCountdownLocal(msg.endTime);
+      } else if (msg.type === 'battle_submit') {
+        battleState.submissions[msg.senderId] = msg.submission;
+        checkAllBattleSubmissionsReceived();
+      } else if (msg.type === 'leave') {
+        delete collabState.players[msg.senderId];
+        document.getElementById(`cursor_${msg.senderId}`)?.remove();
+        updateCollabUI();
+      }
+    }
+
+    function broadcastRoomFullState(targetConn = null) {
+      if (!collabState.roomCode || !appState.artwork) return;
+      const artworkPayload = {
+        meta: appState.artworkMeta,
+        customArt: appState.artworkMeta.type === 'custom' ? appState.artwork : null
+      };
+      const payload = {
+        type: 'full_state',
+        senderId: collabState.sessionId,
+        roomCode: collabState.roomCode,
+        players: collabState.players,
+        artworkPayload,
+        strokes: collabState.historyStrokes
+      };
+
+      if (collabState.bc) collabState.bc.postMessage(payload);
+      if (targetConn && targetConn.open) {
+        targetConn.send(payload);
+      } else if (collabState.isHost) {
+        collabState.guestConns.forEach(conn => {
+          if (conn && conn.open) conn.send(payload);
+        });
+      }
+    }
+
+    function broadcastNewStroke(strokeObj) {
+      sendNetMessage({ type: 'stroke', stroke: strokeObj });
+    }
+
+    function broadcastCursorPosition(artX, artY) {
+      if (!collabState.roomCode) return;
+      const now = performance.now();
+      if (now - collabState.lastCursorSentAt < 65) return;
+      collabState.lastCursorSentAt = now;
+      sendNetMessage({
+        type: 'cursor',
+        name: collabState.playerName,
+        color: collabState.playerColor,
+        x: Math.round(artX),
+        y: Math.round(artY)
+      });
+    }
+
+    function renderRemoteCursor(playerId, name, color, artX, artY) {
+      const layer = document.getElementById('remoteCursorsLayer');
+      let el = document.getElementById(`cursor_${playerId}`);
+      if (!el) {
+        el = document.createElement('div');
+        el.id = `cursor_${playerId}`;
+        el.className = 'absolute top-0 left-0 transition-transform duration-75 ease-out flex items-start gap-1';
+        el.innerHTML = `
+          <svg class="w-4 h-4 drop-shadow-sm shrink-0" viewBox="0 0 24 24" fill="${color}">
+            <path d="M5.5 3.21V20.8c0 .45.54.67.85.35l4.86-4.86a.5.5 0 01.35-.15h6.87a.5.5 0 00.35-.85L6.35 2.86a.5.5 0 00-.85.35z"/>
+          </svg>
+          <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold text-white shadow-xs whitespace-nowrap" style="background-color:${color}"></span>
+        `;
+        layer.appendChild(el);
+      }
+      const badge = el.querySelector('span');
+      if (badge) badge.textContent = String(name || '畫家').slice(0, 12);
+      const sx = appState.camera.x + artX * appState.camera.scale;
+      const sy = appState.camera.y + artY * appState.camera.scale;
+      el.style.transform = `translate(${sx}px, ${sy}px)`;
+    }
+
+    function cleanupPeerResources() {
+      if (collabState.bc) {
+        collabState.bc.close();
+        collabState.bc = null;
+      }
+      if (collabState.hostConn) {
+        collabState.hostConn.close();
+        collabState.hostConn = null;
+      }
+      collabState.guestConns.forEach(c => c.close());
+      collabState.guestConns.clear();
+      if (collabState.peer) {
+        collabState.peer.destroy();
+        collabState.peer = null;
+      }
+    }
+
+    function connectToRoom(code, asHost = false) {
+      const cleanCode = code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+      if (cleanCode.length !== 6) {
+        showToast('請輸入正確的 6 碼房間代碼！', 'warn');
+        return;
+      }
+
+      const rtcConfig = buildSafeRtcConfiguration();
+      if (collabState.hideIpRelayOnly && !rtcConfig) {
+        showToast('已開啟「隱藏真實 IP」，請先填入可用的 TURN 中繼伺服器網址，否則系統將阻斷直連以保護隱私！', 'warn');
+        return;
+      }
+
+      cleanupPeerResources();
+      collabState.roomCode = cleanCode;
+      collabState.isHost = asHost;
+      collabState.players = {
+        [collabState.sessionId]: {
           name: collabState.playerName,
           color: collabState.playerColor,
-          x: -100, y: -100,
-          updatedAt: Date.now()
-        };
-        sendCollabMessage({
-          type: 'player_hello',
-          senderId: collabState.sessionId,
-          player: collabState.players[collabState.sessionId]
-        });
-        renderOnlinePlayersUI();
-      }
-    });
+          lastSeen: Date.now()
+        }
+      };
 
-    document.getElementById('playerColorInput').addEventListener('input', (e) => {
-      collabState.playerColor = e.target.value;
-      if (collabState.roomCode && collabState.players[collabState.sessionId]) {
-        collabState.players[collabState.sessionId].color = collabState.playerColor;
-        sendCollabMessage({
-          type: 'player_hello',
-          senderId: collabState.sessionId,
-          player: collabState.players[collabState.sessionId]
+      collabState.bc = new BroadcastChannel(`color_block_room_${cleanCode}`);
+      collabState.bc.onmessage = (ev) => handleIncomingNetMessage(ev.data, null);
+
+      const url = new URL(window.location.href);
+      url.searchParams.set('room', cleanCode);
+      window.history.replaceState({}, '', url.toString());
+
+      updateCollabUI();
+      updateCollabDebugLabel(collabState.hideIpRelayOnly ? '🛡️ 已啟用防 IP 洩露 TURN 中繼模式...' : '正在連接雲端多人通道...');
+
+      if (typeof Peer !== 'undefined') {
+        const hostPeerId = `${PEER_ID_PREFIX}${cleanCode}`;
+        const peer = asHost
+          ? new Peer(hostPeerId, { config: rtcConfig })
+          : new Peer({ config: rtcConfig });
+        collabState.peer = peer;
+
+        peer.on('open', () => {
+          if (asHost) {
+            updateCollabDebugLabel(`畫室已建立（房號 ${cleanCode}），等待好友連線`);
+            showToast(`已建立多人協作畫室：${cleanCode}`, 'success');
+          } else {
+            updateCollabDebugLabel(`正在連線至房主 ${cleanCode}...`);
+            const conn = peer.connect(hostPeerId, { reliable: true });
+            collabState.hostConn = conn;
+            conn.on('open', () => {
+              updateCollabDebugLabel(`已成功連上房主 ${cleanCode}！`);
+              showToast(`已成功加入畫室 ${cleanCode}！`, 'success');
+              sendNetMessage({
+                type: 'hello',
+                name: collabState.playerName,
+                color: collabState.playerColor
+              });
+              sendNetMessage({ type: 'request_sync' });
+            });
+            conn.on('data', (data) => handleIncomingNetMessage(data, conn));
+            conn.on('close', () => {
+              updateCollabDebugLabel('與房主的連線已中斷');
+              showToast('房主已離開畫室', 'warn');
+            });
+          }
         });
-        renderOnlinePlayersUI();
+
+        peer.on('connection', (conn) => {
+          if (!collabState.isHost) return;
+          collabState.guestConns.set(conn.peer, conn);
+          conn.on('open', () => {
+            updateCollabDebugLabel(`有新畫家連入（目前共 ${collabState.guestConns.size + 1} 人）`);
+            broadcastRoomFullState(conn);
+          });
+          conn.on('data', (data) => handleIncomingNetMessage(data, conn));
+          conn.on('close', () => {
+            collabState.guestConns.delete(conn.peer);
+            updateCollabDebugLabel(`目前線上共 ${collabState.guestConns.size + 1} 人`);
+          });
+        });
+
+        peer.on('error', (err) => {
+          if (err.type === 'unavailable-id' && asHost) {
+            showToast('此房號已被使用，正在重新產生新房號...', 'warn');
+            connectToRoom(generateRoomCode(), true);
+          } else if (err.type === 'peer-unavailable') {
+            updateCollabDebugLabel(`找不到線上房主 ${cleanCode}（若在同一電腦請用另一分頁測試）`);
+            showToast(`找不到線上房主 ${cleanCode}，請確認房主已開啟畫室`, 'warn');
+          } else {
+            updateCollabDebugLabel(`連線狀態：${err.type || '本機分頁互通模式'}`);
+          }
+        });
       }
-    });
+
+      sendNetMessage({
+        type: 'hello',
+        name: collabState.playerName,
+        color: collabState.playerColor
+      });
+    }
+
+    function leaveRoom() {
+      if (!collabState.roomCode) return;
+      sendNetMessage({ type: 'leave' });
+      cleanupPeerResources();
+      collabState.roomCode = null;
+      collabState.isHost = false;
+      collabState.players = {};
+      collabState.historyStrokes = [];
+      document.getElementById('remoteCursorsLayer').innerHTML = '';
+
+      const url = new URL(window.location.href);
+      url.searchParams.delete('room');
+      window.history.replaceState({}, '', url.toString());
+
+      updateCollabUI();
+      showToast('已離開協作畫室');
+    }
+
+    function updateCollabUI() {
+      const isConnected = Boolean(collabState.roomCode);
+      const count = isConnected ? Math.max(1, Object.keys(collabState.players).length) : 1;
+
+      document.getElementById('collabStatusDot').className = `w-2 h-2 rounded-full ${isConnected ? 'bg-emerald-500 animate-pulse' : 'bg-stone-400'}`;
+      document.getElementById('collabBtnLabel').textContent = isConnected ? `畫室 ${collabState.roomCode}` : '安全連線';
+      document.getElementById('collabCountBadge').textContent = `${count}人`;
+
+      document.getElementById('collabDisconnectedView').classList.toggle('hidden', isConnected);
+      document.getElementById('collabConnectedView').classList.toggle('hidden', !isConnected);
+
+      if (isConnected) {
+        document.getElementById('activeRoomCodeDisplay').textContent = collabState.roomCode;
+        document.getElementById('activeRoomArtworkLabel').textContent = `畫作：${appState.artworkMeta.title}`;
+        document.getElementById('roomPlayerCount').textContent = `${count} 人在線`;
+
+        const list = document.getElementById('onlinePlayersList');
+        list.innerHTML = '';
+        Object.entries(collabState.players).forEach(([pid, info]) => {
+          const item = document.createElement('div');
+          item.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-stone-50 border border-stone-200/70 text-xs';
+
+          const leftBox = document.createElement('div');
+          leftBox.className = 'flex items-center gap-2';
+          const dot = document.createElement('span');
+          dot.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+          dot.style.backgroundColor = /^#[0-9a-fA-F]{6}$/.test(info.color) ? info.color : '#d97706';
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'font-semibold text-stone-800';
+          nameSpan.textContent = `${info.name}${pid === collabState.sessionId ? ' (你)' : ''}`;
+          leftBox.appendChild(dot);
+          leftBox.appendChild(nameSpan);
+
+          const statusSpan = document.createElement('span');
+          statusSpan.className = 'text-[10px] text-emerald-600 font-medium';
+          statusSpan.textContent = '作畫中';
+
+          item.appendChild(leftBox);
+          item.appendChild(statusSpan);
+          list.appendChild(item);
+        });
+      }
+    }
+
+    // 限時競賽模式邏輯
+    function evaluateCurrentPlayerBattleScore() {
+      const art = appState.artwork;
+      if (!art || !appState.collisionPixelBuffer) {
+        return { score: 0, completionPct: 0, accuracyPct: 100, snapshotUrl: '' };
+      }
+
+      const W = art.width, H = art.height;
+      const paintData = paintLayerCtx.getImageData(0, 0, W, H).data;
+      const colBuf = appState.collisionPixelBuffer;
+
+      let totalPaintedPixels = 0;
+      let accuratePaintedPixels = 0;
+      for (let i = 0; i < W * H; i++) {
+        const alpha = paintData[i * 4 + 3];
+        if (alpha > 45) {
+          totalPaintedPixels++;
+          const polyIdx = colBuf[i];
+          if (polyIdx >= 0 && polyIdx < art.polygons.length) {
+            const targetRgb = art.palette[art.polygons[polyIdx].colorIndex].rgb;
+            const dr = paintData[i * 4] - targetRgb[0];
+            const dg = paintData[i * 4 + 1] - targetRgb[1];
+            const db = paintData[i * 4 + 2] - targetRgb[2];
+            if (dr * dr + dg * dg + db * db <= 6800) {
+              accuratePaintedPixels++;
+            }
+          }
+        }
+      }
+
+      const donePolys = art.polygons.filter(p => p.completed).length;
+      const completionPct = art.polygons.length > 0 ? Math.round((donePolys / art.polygons.length) * 100) : 0;
+      const accuracyPct = totalPaintedPixels > 0 ? Math.round((accuratePaintedPixels / totalPaintedPixels) * 100) : 100;
+      const score = Math.round(completionPct * 7 + accuracyPct * 3);
+
+      const snap = document.createElement('canvas');
+      snap.width = 180;
+      snap.height = 180;
+      const sCtx = snap.getContext('2d');
+      sCtx.fillStyle = '#ffffff';
+      sCtx.fillRect(0, 0, 180, 180);
+      sCtx.drawImage(paintLayerCanvas, 0, 0, 180, 180);
+      sCtx.drawImage(impastoReliefCanvas, 0, 0, 180, 180);
+
+      return { score, completionPct, accuracyPct, snapshotUrl: snap.toDataURL('image/png') };
+    }
+
+    function startBattleCountdownLocal(endTime) {
+      battleState.active = true;
+      battleState.finished = false;
+      battleState.endTime = endTime;
+      battleState.submissions = {};
+
+      document.getElementById('collabModal').classList.add('hidden');
+      document.getElementById('battleHudBanner').classList.remove('hidden');
+      showToast('🏆 限時競賽正式開始！比拼完成度與無溢色精準度！', 'success');
+
+      if (battleState.timerInterval) clearInterval(battleState.timerInterval);
+      battleState.timerInterval = setInterval(() => {
+        const remainMs = Math.max(0, battleState.endTime - Date.now());
+        const sec = Math.ceil(remainMs / 1000);
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const ss = String(sec % 60).padStart(2, '0');
+        document.getElementById('battleTimerDisplay').textContent = `${mm}:${ss}`;
+
+        const liveEval = evaluateCurrentPlayerBattleScore();
+        document.getElementById('battleLiveScoreDisplay').textContent = liveEval.score;
+
+        if (remainMs <= 0) {
+          finishBattleAndSubmit();
+        }
+      }, 500);
+    }
+
+    function finishBattleAndSubmit() {
+      if (!battleState.active || battleState.finished) return;
+      battleState.finished = true;
+      clearInterval(battleState.timerInterval);
+      document.getElementById('battleHudBanner').classList.add('hidden');
+
+      const myEval = evaluateCurrentPlayerBattleScore();
+      const submission = {
+        playerId: collabState.sessionId,
+        name: collabState.playerName,
+        color: collabState.playerColor,
+        ...myEval
+      };
+      battleState.submissions[collabState.sessionId] = submission;
+      sendNetMessage({ type: 'battle_submit', submission });
+
+      renderBattleLeaderboardModal();
+    }
+
+    function checkAllBattleSubmissionsReceived() {
+      if (battleState.finished) {
+        renderBattleLeaderboardModal();
+      }
+    }
+
+    function renderBattleLeaderboardModal() {
+      const modal = document.getElementById('battleResultModal');
+      const container = document.getElementById('battleRankingsContainer');
+      modal.classList.remove('hidden');
+
+      const rankings = Object.values(battleState.submissions).sort((a, b) => b.score - a.score);
+      if (rankings.length > 0) {
+        const top = rankings[0];
+        document.getElementById('battleWinnerName').textContent = `${top.name}（總分 ${top.score} 分）`;
+        document.getElementById('battleWinnerDesc').textContent = `完成率 ${top.completionPct}% · 無溢色精準度 ${top.accuracyPct}%`;
+      }
+
+      container.innerHTML = '';
+      rankings.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'p-3.5 rounded-2xl border border-stone-200 bg-stone-50/70 flex items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-xl ${idx === 0 ? 'bg-amber-500 text-white' : 'bg-stone-200 text-stone-700'} font-bold text-xs flex items-center justify-center shrink-0">#${idx + 1}</span>
+            <img src="${item.snapshotUrl}" class="w-12 h-12 rounded-xl border border-stone-300 object-cover bg-white shrink-0" />
+            <div>
+              <div class="text-sm font-bold text-stone-800">${item.name}</div>
+              <div class="text-[11px] text-stone-500">完成率 ${item.completionPct}% · 精準度 ${item.accuracyPct}%</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-base font-bold text-amber-700">${item.score} 分</div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
 
     const collabModal = document.getElementById('collabModal');
     document.getElementById('btnOpenCollab').addEventListener('click', () => {
-      renderOnlinePlayersUI();
+      document.getElementById('playerNameInput').value = collabState.playerName;
+      document.getElementById('playerColorInput').value = collabState.playerColor;
       collabModal.classList.remove('hidden');
     });
     document.getElementById('btnCloseCollab').addEventListener('click', () => {
       collabModal.classList.add('hidden');
     });
 
-    function generateRoomCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let out = '';
-      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
-      return out;
-    }
-
-    function extractRoomCode(raw) {
-      if (!raw) return '';
-      const matchUrl = raw.match(/[?&]room=([A-Za-z0-9]{6})/i);
-      if (matchUrl) return matchUrl[1].toUpperCase();
-      const cleaned = raw.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-      return cleaned.slice(0, 6);
-    }
-
-    function sendCollabMessage(msg) {
-      if (!collabState.roomCode) return;
-      if (collabState.bc) {
-        try { collabState.bc.postMessage(msg); } catch (_) {}
-      }
-      if (collabState.isHost) {
-        collabState.guestConns.forEach(conn => {
-          if (conn && conn.open) {
-            try { conn.send(msg); } catch (_) {}
-          }
-        });
-      } else if (collabState.hostConn && collabState.hostConn.open) {
-        try { collabState.hostConn.send(msg); } catch (_) {}
-      }
-    }
-
-    function broadcastRoomFullState() {
-      if (!collabState.roomCode || !appState.artwork) return;
-      const art = appState.artwork;
-      const compressedPolys = art.polygons.map(p => ({
-        c: p.colorIndex,
-        pts: p.points.map(pt => [Number(pt[0].toFixed(1)), Number(pt[1].toFixed(1))]),
-        lx: Number(p.labelX.toFixed(1)),
-        ly: Number(p.labelY.toFixed(1)),
-        r: Number((p.inscribedRadius || 6).toFixed(1)),
-        d: p.completed ? 1 : 0
-      }));
-
-      const payload = {
-        type: 'full_room_sync',
-        senderId: collabState.sessionId,
-        meta: appState.artworkMeta,
-        artworkData: {
-          width: art.width,
-          height: art.height,
-          palette: art.palette,
-          polygons: compressedPolys
-        },
-        players: collabState.players,
-        strokes: collabState.historyStrokes
-      };
-      sendCollabMessage(payload);
-      document.getElementById('activeRoomArtworkLabel').textContent = `畫作：${appState.artworkMeta.title}`;
-    }
-
-    function broadcastNewStroke(strokePayload) {
-      sendCollabMessage({
-        type: 'new_stroke',
-        senderId: collabState.sessionId,
-        stroke: strokePayload
-      });
-    }
-
-    function broadcastCursorPosition(artX, artY) {
-      if (!collabState.roomCode) return;
-      const now = Date.now();
-      if (now - collabState.lastCursorSentAt < 65) return;
-      collabState.lastCursorSentAt = now;
-
-      sendCollabMessage({
-        type: 'cursor_move',
-        senderId: collabState.sessionId,
-        name: collabState.playerName,
-        color: collabState.playerColor,
-        x: artX,
-        y: artY
-      });
-    }
-
-    function handleIncomingCollabMessage(msg) {
-      if (!msg || msg.senderId === collabState.sessionId) return;
-
-      if (collabState.isHost) {
-        collabState.guestConns.forEach((conn, peerId) => {
-          if (peerId !== msg.senderId && conn && conn.open) {
-            try { conn.send(msg); } catch (_) {}
-          }
-        });
-      }
-
-      if (msg.type === 'request_sync') {
-        if (collabState.isHost || Object.keys(collabState.players).length > 0) {
-          broadcastRoomFullState();
-        }
-      } else if (msg.type === 'player_hello') {
-        collabState.players[msg.senderId] = { ...msg.player, updatedAt: Date.now() };
-        renderOnlinePlayersUI();
-      } else if (msg.type === 'player_leave') {
-        delete collabState.players[msg.senderId];
-        renderOnlinePlayersUI();
-        renderRemoteCursors();
-      } else if (msg.type === 'cursor_move') {
-        if (!collabState.players[msg.senderId]) {
-          collabState.players[msg.senderId] = { name: msg.name, color: msg.color };
-        }
-        collabState.players[msg.senderId].x = msg.x;
-        collabState.players[msg.senderId].y = msg.y;
-        collabState.players[msg.senderId].updatedAt = Date.now();
-        renderRemoteCursors();
-      } else if (msg.type === 'new_stroke') {
-        if (!battleState.active) {
-          collabState.historyStrokes.push(msg.stroke);
-          if (collabState.historyStrokes.length > 400) collabState.historyStrokes.shift();
-          replayRemoteStroke(msg.stroke);
-        }
-      } else if (msg.type === 'battle_start') {
-        beginLocalBattleSession(msg.durationSec, msg.endTime, false);
-      } else if (msg.type === 'battle_score_update') {
-        battleState.submissions[msg.senderId] = msg.submission;
-        if (battleState.finished) renderBattleResultModal();
-      } else if (msg.type === 'battle_end_early') {
-        concludeBattleSession(false);
-      } else if (msg.type === 'full_room_sync') {
-        if (msg.players) {
-          Object.assign(collabState.players, msg.players);
-          collabState.players[collabState.sessionId] = {
-            name: collabState.playerName,
-            color: collabState.playerColor,
-            x: -100, y: -100,
-            updatedAt: Date.now()
-          };
-          renderOnlinePlayersUI();
-        }
-        if (msg.artworkData) {
-          const unpackedPolys = msg.artworkData.polygons.map((p, idx) => ({
-            id: idx,
-            colorIndex: p.c,
-            points: p.pts,
-            labelX: p.lx,
-            labelY: p.ly,
-            inscribedRadius: p.r,
-            completed: p.d === 1
-          }));
-          const unpackedArt = {
-            width: msg.artworkData.width,
-            height: msg.artworkData.height,
-            palette: msg.artworkData.palette,
-            polygons: unpackedPolys
-          };
-          loadArtwork(unpackedArt, msg.meta || {}, false);
-          document.getElementById('activeRoomArtworkLabel').textContent = `畫作：${msg.meta?.title || '同步畫作'}`;
-        }
-        if (Array.isArray(msg.strokes)) {
-          collabState.historyStrokes = msg.strokes;
-          msg.strokes.forEach(st => replayRemoteStroke(st));
-        }
-        document.getElementById('roomSyncDebugInfo').textContent = `已與畫室同步 · ${new Date().toLocaleTimeString()}`;
-      }
-    }
-
-    function setupRoomChannels(code, asHost) {
-      cleanupRoomChannels();
-      collabState.roomCode = code;
-      collabState.isHost = asHost;
-      collabState.players = {
-        [collabState.sessionId]: {
-          name: collabState.playerName,
-          color: collabState.playerColor,
-          x: -100, y: -100,
-          updatedAt: Date.now()
-        }
-      };
-
-      if ('BroadcastChannel' in window) {
-        collabState.bc = new BroadcastChannel(`color_block_room_${code}`);
-        collabState.bc.onmessage = (ev) => handleIncomingCollabMessage(ev.data);
-      }
-
-      if (typeof Peer !== 'undefined') {
-        try {
-          const hostPeerId = `sekuai_studio_room_${code}`;
-          const myPeerId = asHost ? hostPeerId : `sekuai_guest_${code}_${collabState.sessionId}`;
-          const peer = new Peer(myPeerId, { debug: 0 });
-          collabState.peer = peer;
-
-          peer.on('open', () => {
-            document.getElementById('syncEngineStatusText').textContent = 'WebRTC 跨裝置 + 跨分頁雙通道連線中';
-            if (asHost) {
-              document.getElementById('roomSyncDebugInfo').textContent = '你是房主 · 等待朋友加入同步';
-            } else {
-              const conn = peer.connect(hostPeerId, { reliable: true });
-              collabState.hostConn = conn;
-              conn.on('open', () => {
-                document.getElementById('roomSyncDebugInfo').textContent = '已連上房主裝置 · 同步畫作中...';
-                sendCollabMessage({
-                  type: 'player_hello',
-                  senderId: collabState.sessionId,
-                  player: collabState.players[collabState.sessionId]
-                });
-                sendCollabMessage({ type: 'request_sync', senderId: collabState.sessionId });
-              });
-              conn.on('data', (data) => handleIncomingCollabMessage(data));
-            }
-          });
-
-          peer.on('connection', (conn) => {
-            conn.on('open', () => {
-              collabState.guestConns.set(conn.peer, conn);
-              broadcastRoomFullState();
-            });
-            conn.on('data', (data) => handleIncomingCollabMessage(data));
-            conn.on('close', () => {
-              collabState.guestConns.delete(conn.peer);
-            });
-          });
-
-          peer.on('error', () => {
-            if (!asHost) {
-              sendCollabMessage({
-                type: 'player_hello',
-                senderId: collabState.sessionId,
-                player: collabState.players[collabState.sessionId]
-              });
-              sendCollabMessage({ type: 'request_sync', senderId: collabState.sessionId });
-            }
-          });
-        } catch (_) {}
-      }
-
-      if (!asHost) {
-        sendCollabMessage({
-          type: 'player_hello',
-          senderId: collabState.sessionId,
-          player: collabState.players[collabState.sessionId]
-        });
-        sendCollabMessage({ type: 'request_sync', senderId: collabState.sessionId });
-      }
-
-      updateCollabUIState(true);
-    }
-
-    function cleanupRoomChannels() {
+    document.getElementById('playerNameInput').addEventListener('input', (e) => {
+      collabState.playerName = e.target.value.trim() || '匿名畫家';
       if (collabState.roomCode) {
-        sendCollabMessage({ type: 'player_leave', senderId: collabState.sessionId });
+        collabState.players[collabState.sessionId].name = collabState.playerName;
+        sendNetMessage({ type: 'hello', name: collabState.playerName, color: collabState.playerColor });
+        updateCollabUI();
       }
-      if (collabState.bc) {
-        try { collabState.bc.close(); } catch (_) {}
-        collabState.bc = null;
+    });
+    document.getElementById('playerColorInput').addEventListener('input', (e) => {
+      collabState.playerColor = e.target.value;
+      if (collabState.roomCode) {
+        collabState.players[collabState.sessionId].color = collabState.playerColor;
+        sendNetMessage({ type: 'hello', name: collabState.playerName, color: collabState.playerColor });
+        updateCollabUI();
       }
-      if (collabState.peer) {
-        try { collabState.peer.destroy(); } catch (_) {}
-        collabState.peer = null;
-      }
-      collabState.hostConn = null;
-      collabState.guestConns.clear();
-      collabState.roomCode = null;
-      collabState.isHost = false;
-      collabState.players = {};
-      document.getElementById('remoteCursorsLayer').innerHTML = '';
-      updateCollabUIState(false);
-    }
-
-    function updateCollabUIState(connected) {
-      const dot = document.getElementById('collabStatusDot');
-      const label = document.getElementById('collabBtnLabel');
-      const discView = document.getElementById('collabDisconnectedView');
-      const connView = document.getElementById('collabConnectedView');
-
-      if (connected) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-        label.textContent = `畫室 ${collabState.roomCode}`;
-        discView.classList.add('hidden');
-        connView.classList.remove('hidden');
-        document.getElementById('activeRoomCodeDisplay').textContent = collabState.roomCode;
-        document.getElementById('activeRoomArtworkLabel').textContent = `畫作：${appState.artworkMeta.title}`;
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-stone-400';
-        label.textContent = '單人模式';
-        document.getElementById('collabCountBadge').textContent = '1人';
-        discView.classList.remove('hidden');
-        connView.classList.add('hidden');
-      }
-      renderOnlinePlayersUI();
-    }
-
-    function renderOnlinePlayersUI() {
-      const list = document.getElementById('onlinePlayersList');
-      list.innerHTML = '';
-      const entries = Object.entries(collabState.players);
-      const count = Math.max(1, entries.length);
-
-      document.getElementById('collabCountBadge').textContent = `${count}人`;
-      document.getElementById('roomPlayerCount').textContent = `${count} 人在線`;
-
-      entries.forEach(([id, p]) => {
-        const isMe = id === collabState.sessionId;
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-stone-50 border border-stone-200/70 text-xs';
-        row.innerHTML = `
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${p.color || '#d97706'}"></span>
-            <span class="font-semibold text-stone-800">${p.name || '畫家'}</span>
-          </div>
-          <span class="text-[11px] font-medium ${isMe ? 'text-amber-700' : 'text-emerald-600'}">${isMe ? '你 (目前視窗)' : '即時同步中'}</span>
-        `;
-        list.appendChild(row);
-      });
-    }
-
-    function renderRemoteCursors() {
-      const layer = document.getElementById('remoteCursorsLayer');
-      layer.innerHTML = '';
-      if (!collabState.roomCode) return;
-
-      Object.entries(collabState.players).forEach(([id, p]) => {
-        if (id === collabState.sessionId || p.x === undefined || p.x < -50) return;
-        const sx = p.x * appState.camera.scale + appState.camera.x;
-        const sy = p.y * appState.camera.scale + appState.camera.y;
-
-        const el = document.createElement('div');
-        el.className = 'absolute flex items-center gap-1 transition-transform duration-75';
-        el.style.transform = `translate(${sx}px, ${sy}px)`;
-        el.innerHTML = `
-          <svg class="w-4 h-4 -mt-4 drop-shadow-xs" viewBox="0 0 24 24" fill="${p.color || '#d97706'}">
-            <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/>
-          </svg>
-          <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold text-white shadow-xs whitespace-nowrap" style="background-color:${p.color || '#d97706'}">${p.name || '夥伴'}</span>
-        `;
-        layer.appendChild(el);
-      });
-    }
+    });
 
     document.getElementById('btnCreateRoom').addEventListener('click', () => {
-      const code = generateRoomCode();
-      setupRoomChannels(code, true);
-      showToast(`已建立協作畫室 ${code}`, 'success');
+      connectToRoom(generateRoomCode(), true);
     });
-
     document.getElementById('btnJoinRoom').addEventListener('click', () => {
-      const raw = document.getElementById('roomCodeInput').value;
-      const code = extractRoomCode(raw);
-      if (code.length !== 6) {
-        showToast('請輸入正確的 6 碼房間代碼', 'warn');
-        return;
-      }
-      setupRoomChannels(code, false);
-      showToast(`正在加入畫室 ${code}...`, 'success');
+      const raw = document.getElementById('roomCodeInput').value.trim();
+      let extractedCode = raw;
+      try {
+        if (raw.includes('room=')) {
+          const parsedUrl = new URL(raw);
+          extractedCode = parsedUrl.searchParams.get('room') || raw;
+        }
+      } catch (_) {}
+      connectToRoom(extractedCode, false);
     });
+    document.getElementById('btnLeaveRoom').addEventListener('click', leaveRoom);
 
     document.getElementById('btnForceSyncNow').addEventListener('click', () => {
       if (!collabState.roomCode) return;
-      sendCollabMessage({
-        type: 'player_hello',
-        senderId: collabState.sessionId,
-        player: collabState.players[collabState.sessionId]
-      });
-      sendCollabMessage({ type: 'request_sync', senderId: collabState.sessionId });
-      showToast('已發送即時同步請求');
-    });
-
-    function copyTextFallback(text, successMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast(successMsg, 'success');
-      } catch (_) {
-        showToast('複製失敗，請手動選取複製', 'warn');
+      if (collabState.isHost) {
+        broadcastRoomFullState();
+        showToast('已向所有成員重新廣播最新畫布！', 'success');
+      } else {
+        sendNetMessage({ type: 'request_sync' });
+        showToast('已向房主請求同步最新畫布！');
       }
-      ta.remove();
-    }
+    });
 
     document.getElementById('btnCopyRoomCodeOnly').addEventListener('click', () => {
       if (!collabState.roomCode) return;
-      copyTextFallback(collabState.roomCode, `已複製房間代碼：${collabState.roomCode}`);
+      const ta = document.createElement('textarea');
+      ta.value = collabState.roomCode;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(`已複製房號代碼：${collabState.roomCode}`, 'success');
     });
 
     document.getElementById('btnCopyRoomInvite').addEventListener('click', () => {
       if (!collabState.roomCode) return;
-      const url = new URL(window.location.href);
-      url.searchParams.set('room', collabState.roomCode);
-      copyTextFallback(
-        `快來和我一起畫數字油畫！網址：${url.toString()} ｜ 房間代碼：${collabState.roomCode}`,
-        '已複製邀請網址與代碼！'
-      );
+      const inviteUrl = new URL(window.location.href);
+      inviteUrl.searchParams.set('room', collabState.roomCode);
+      const ta = document.createElement('textarea');
+      ta.value = `快來加入我的《色塊時光》幾何手繪畫室！房號代碼：${collabState.roomCode}\n連線網址：${inviteUrl.toString()}`;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('已複製房號與專屬連線網址！', 'success');
     });
-
-    document.getElementById('btnLeaveRoom').addEventListener('click', () => {
-      cleanupRoomChannels();
-      showToast('已離開協作畫室');
-    });
-
-    window.addEventListener('beforeunload', () => {
-      cleanupRoomChannels();
-    });
-
-    // ==========================================
-    // 8.5 限時數字油畫競賽與作品品質自動評分引擎
-    // ==========================================
-    const battleState = {
-      active: false,
-      finished: false,
-      endTime: 0,
-      timerInterval: null,
-      submissions: {}
-    };
-
-    function evaluatePaintingQualityScore() {
-      const art = appState.artwork;
-      if (!art || !appState.collisionPixelBuffer) {
-        return { totalScore: 0, accuracyPct: 0, cleanPct: 100, completionPct: 0 };
-      }
-
-      const W = art.width, H = art.height;
-      const paintData = paintLayerCtx.getImageData(0, 0, W, H).data;
-      const colBuf = appState.collisionPixelBuffer;
-      const polys = art.polygons;
-
-      let totalCanvasPolyPixels = 0;
-      let correctColoredPixels = 0;
-      let paintedPixels = 0;
-      let spilloverOrWrongPixels = 0;
-
-      for (let i = 0; i < W * H; i++) {
-        const polyIdx = colBuf[i];
-        const alpha = paintData[i * 4 + 3];
-        if (polyIdx >= 0) totalCanvasPolyPixels++;
-
-        if (alpha >= 45) {
-          paintedPixels++;
-          if (polyIdx < 0) {
-            spilloverOrWrongPixels++;
-          } else {
-            const targetRgb = art.palette[polys[polyIdx].colorIndex]?.rgb;
-            if (targetRgb) {
-              const dr = paintData[i * 4] - targetRgb[0];
-              const dg = paintData[i * 4 + 1] - targetRgb[1];
-              const db = paintData[i * 4 + 2] - targetRgb[2];
-              if (dr * dr + dg * dg + db * db <= 6800) {
-                correctColoredPixels++;
-              } else {
-                spilloverOrWrongPixels++;
-              }
-            }
-          }
-        }
-      }
-
-      const completionPct = totalCanvasPolyPixels > 0
-        ? Math.min(100, (correctColoredPixels / totalCanvasPolyPixels) * 100)
-        : 0;
-      const cleanPct = paintedPixels > 0
-        ? Math.max(0, 100 - (spilloverOrWrongPixels / paintedPixels) * 100)
-        : 100;
-
-      const rawScore = paintedPixels === 0
-        ? 0
-        : (completionPct * 0.65) + (cleanPct * 0.35);
-
-      return {
-        totalScore: Number(rawScore.toFixed(1)),
-        completionPct: Math.round(completionPct),
-        cleanPct: Math.round(cleanPct)
-      };
-    }
-
-    function captureThumbnailDataUrl() {
-      const art = appState.artwork;
-      if (!art) return '';
-      const thumb = document.createElement('canvas');
-      const scale = Math.min(1, 240 / Math.max(art.width, art.height));
-      thumb.width = Math.round(art.width * scale);
-      thumb.height = Math.round(art.height * scale);
-      const tCtx = thumb.getContext('2d');
-      tCtx.fillStyle = '#ffffff';
-      tCtx.fillRect(0, 0, thumb.width, thumb.height);
-      tCtx.drawImage(paintLayerCanvas, 0, 0, thumb.width, thumb.height);
-      tCtx.drawImage(impastoReliefCanvas, 0, 0, thumb.width, thumb.height);
-      tCtx.globalAlpha = 0.25;
-      tCtx.drawImage(wireframeCacheCanvas, 0, 0, thumb.width, thumb.height);
-      return thumb.toDataURL('image/jpeg', 0.82);
-    }
-
-    function syncMyBattleProgress(includeThumb = false) {
-      if (!appState.artwork) return;
-      const metrics = evaluatePaintingQualityScore();
-      document.getElementById('battleLiveScoreDisplay').textContent = metrics.totalScore;
-
-      const sub = {
-        id: collabState.sessionId,
-        name: collabState.playerName,
-        color: collabState.playerColor,
-        score: metrics.totalScore,
-        completionPct: metrics.completionPct,
-        cleanPct: metrics.cleanPct,
-        thumbUrl: includeThumb ? captureThumbnailDataUrl() : (battleState.submissions[collabState.sessionId]?.thumbUrl || '')
-      };
-      battleState.submissions[collabState.sessionId] = sub;
-
-      if (collabState.roomCode) {
-        sendCollabMessage({
-          type: 'battle_score_update',
-          senderId: collabState.sessionId,
-          submission: sub
-        });
-      }
-    }
-
-    function beginLocalBattleSession(durationSec, endTime, shouldBroadcast) {
-      if (!appState.artwork) return;
-      if (battleState.timerInterval) clearInterval(battleState.timerInterval);
-
-      paintLayerCtx.clearRect(0, 0, appState.artwork.width, appState.artwork.height);
-      impastoReliefCtx.clearRect(0, 0, appState.artwork.width, appState.artwork.height);
-      if (appState.wetnessMap) appState.wetnessMap.fill(0);
-      if (appState.thicknessMap) appState.thicknessMap.fill(0);
-      cleanAndResetBrushPigment();
-      appState.artwork.polygons.forEach(p => { p.completed = false; });
-      appState.undoStack = [];
-      rebuildDynamicOverlayCaches();
-      updateProgressAndPaletteUI();
-      requestDisplayRender();
-
-      battleState.active = true;
-      battleState.finished = false;
-      battleState.endTime = endTime;
-      battleState.submissions = {};
-
-      collabModal.classList.add('hidden');
-      document.getElementById('battleResultModal').classList.add('hidden');
-      document.getElementById('battleHudBanner').classList.remove('hidden');
-
-      syncMyBattleProgress(true);
-      showToast('競賽開始！看誰塗得又快又準、不塗出界！', 'success');
-
-      if (shouldBroadcast && collabState.roomCode) {
-        sendCollabMessage({
-          type: 'battle_start',
-          senderId: collabState.sessionId,
-          durationSec,
-          endTime
-        });
-      }
-
-      battleState.timerInterval = setInterval(() => {
-        const remMs = Math.max(0, battleState.endTime - Date.now());
-        const sec = Math.ceil(remMs / 1000);
-        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
-        const ss = String(sec % 60).padStart(2, '0');
-        document.getElementById('battleTimerDisplay').textContent = `${mm}:${ss}`;
-
-        if (sec % 4 === 0) syncMyBattleProgress(false);
-
-        if (remMs <= 0) {
-          concludeBattleSession(false);
-        }
-      }, 500);
-    }
-
-    function concludeBattleSession(broadcastEarly) {
-      if (battleState.timerInterval) {
-        clearInterval(battleState.timerInterval);
-        battleState.timerInterval = null;
-      }
-      battleState.active = false;
-      battleState.finished = true;
-      document.getElementById('battleHudBanner').classList.add('hidden');
-
-      syncMyBattleProgress(true);
-      if (broadcastEarly && collabState.roomCode) {
-        sendCollabMessage({ type: 'battle_end_early', senderId: collabState.sessionId });
-      }
-
-      renderBattleResultModal();
-      document.getElementById('battleResultModal').classList.remove('hidden');
-    }
-
-    function renderBattleResultModal() {
-      const container = document.getElementById('battleRankingsContainer');
-      container.innerHTML = '';
-
-      const list = Object.values(battleState.submissions).sort((a, b) => b.score - a.score);
-      if (list.length === 0) return;
-
-      const winner = list[0];
-      document.getElementById('battleWinnerName').textContent = `${winner.name}（綜合品質分 ${winner.score} 分）`;
-      document.getElementById('battleWinnerDesc').textContent = `完成度 ${winner.completionPct}% ｜ 無溢色精準度 ${winner.cleanPct}%`;
-
-      list.forEach((item, idx) => {
-        const rankBadge = idx === 0 ? '🥇 第 1 名' : idx === 1 ? '🥈 第 2 名' : `第 ${idx + 1} 名`;
-        const card = document.createElement('div');
-        card.className = `p-3.5 rounded-2xl border flex items-center gap-4 ${
-          idx === 0 ? 'bg-amber-50/70 border-amber-300 shadow-xs' : 'bg-stone-50 border-stone-200'
-        }`;
-        card.innerHTML = `
-          <img src="${item.thumbUrl || captureThumbnailDataUrl()}" alt="${item.name}" class="w-20 h-20 rounded-xl object-cover border border-stone-200 bg-white shrink-0" />
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-white border border-stone-200 text-stone-800 shrink-0">${rankBadge}</span>
-                <span class="font-bold text-sm text-stone-900 truncate">${item.name}</span>
-              </div>
-              <span class="text-base font-extrabold text-amber-700 shrink-0">${item.score} 分</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2 mt-2 text-xs text-stone-600">
-              <div class="bg-white px-2.5 py-1.5 rounded-lg border border-stone-200/70">
-                填色完成度：<strong class="text-stone-800">${item.completionPct}%</strong>
-              </div>
-              <div class="bg-white px-2.5 py-1.5 rounded-lg border border-stone-200/70">
-                乾淨不溢色：<strong class="text-emerald-700">${item.cleanPct}%</strong>
-              </div>
-            </div>
-          </div>
-        `;
-        container.appendChild(card);
-      });
-    }
 
     document.getElementById('btnStartBattleMode').addEventListener('click', () => {
+      if (!collabState.roomCode) return;
       const durationSec = Number(document.getElementById('battleDurationSelect').value) || 180;
       const endTime = Date.now() + durationSec * 1000;
-      beginLocalBattleSession(durationSec, endTime, true);
+      sendNetMessage({ type: 'battle_start', endTime });
+      startBattleCountdownLocal(endTime);
     });
-
-    document.getElementById('btnFinishBattleEarly').addEventListener('click', () => {
-      concludeBattleSession(true);
-    });
-
+    document.getElementById('btnFinishBattleEarly').addEventListener('click', finishBattleAndSubmit);
     document.getElementById('btnCloseBattleResult').addEventListener('click', () => {
       document.getElementById('battleResultModal').classList.add('hidden');
-      battleState.finished = false;
+      battleState.active = false;
     });
-
     document.getElementById('btnReturnFreeCoop').addEventListener('click', () => {
       document.getElementById('battleResultModal').classList.add('hidden');
-      battleState.finished = false;
-      showToast('已恢復自由合作繪畫模式');
+      battleState.active = false;
+      showToast('已返回自由合作繪畫模式');
     });
 
     // ==========================================
-    // 9. 畫室初始化啟動入口
+    // 10. 應用程式啟動初始化
     // ==========================================
     window.addEventListener('resize', resizeDisplayCanvas);
-    if ('ResizeObserver' in window) {
-      new ResizeObserver(() => resizeDisplayCanvas()).observe(canvasContainer);
-    }
+    window.addEventListener('beforeunload', () => {
+      if (collabState.roomCode) {
+        sendNetMessage({ type: 'leave' });
+      }
+    });
 
-    window.onload = function () {
+    window.addEventListener('DOMContentLoaded', () => {
       resizeDisplayCanvas();
       const defaultPreset = PRESET_ARTWORKS[0];
       const initialArt = defaultPreset.generate('fine');
@@ -4482,13 +5083,11 @@
       }, false);
 
       const urlParams = new URLSearchParams(window.location.search);
-      const autoRoom = extractRoomCode(urlParams.get('room') || '');
-      if (autoRoom.length === 6) {
-        document.getElementById('roomCodeInput').value = autoRoom;
-        setupRoomChannels(autoRoom, false);
-        showToast(`已自動加入協作畫室 ${autoRoom}`, 'success');
+      const autoRoom = urlParams.get('room');
+      if (autoRoom) {
+        connectToRoom(autoRoom, false);
       }
-    };
+    });
   </script>
 </body>
 </html>
