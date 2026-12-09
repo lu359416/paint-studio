@@ -65,7 +65,10 @@
         </svg>
       </div>
       <div class="hidden md:block">
-        <h1 class="text-sm font-bold tracking-tight text-stone-800 leading-none">色塊時光</h1>
+        <div class="flex items-center gap-1.5">
+          <h1 class="text-sm font-bold tracking-tight text-stone-800 leading-none">色塊時光</h1>
+          <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold leading-none">v2.5</span>
+        </div>
         <p class="text-[11px] text-stone-500 mt-0.5">擬真筆觸 · 精細幾何畫室</p>
       </div>
       <button type="button" id="btnOpenGallery" class="ml-1 sm:ml-2 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0">
@@ -2213,36 +2216,49 @@
 
     function applyPixelClipMaskToBuffer() {
       const art = appState.artwork;
-      const polyIdx = appState.activeClipPolyIndex;
-      if (!art || polyIdx < 0 || !appState.collisionPixelBuffer) return;
+      if (!art || !appState.collisionPixelBuffer) return;
 
       const W = art.width, H = art.height;
-      const bbox = appState.polygonBBoxes[polyIdx];
-      if (!bbox) return;
+      const bounds = appState.strokeDirtyBounds;
+      if (!bounds) return;
 
-      // 先清除包圍盒外的任何像素
-      if (bbox.minY > 0) strokeBufferCtx.clearRect(0, 0, W, bbox.minY);
-      if (bbox.maxY < H - 1) strokeBufferCtx.clearRect(0, bbox.maxY + 1, W, H - bbox.maxY - 1);
-      if (bbox.minX > 0) strokeBufferCtx.clearRect(0, bbox.minY, bbox.minX, bbox.maxY - bbox.minY + 1);
-      if (bbox.maxX < W - 1) strokeBufferCtx.clearRect(bbox.maxX + 1, bbox.minY, W - bbox.maxX - 1, bbox.maxY - bbox.minY + 1);
+      const minX = Math.max(0, Math.floor(bounds.minX));
+      const minY = Math.max(0, Math.floor(bounds.minY));
+      const maxX = Math.min(W - 1, Math.ceil(bounds.maxX));
+      const maxY = Math.min(H - 1, Math.ceil(bounds.maxY));
 
-      const bw = bbox.maxX - bbox.minX + 1;
-      const bh = bbox.maxY - bbox.minY + 1;
+      // 清除髒矩形外的任何像素
+      if (minY > 0) strokeBufferCtx.clearRect(0, 0, W, minY);
+      if (maxY < H - 1) strokeBufferCtx.clearRect(0, maxY + 1, W, H - maxY - 1);
+      if (minX > 0) strokeBufferCtx.clearRect(0, minY, minX, maxY - minY + 1);
+      if (maxX < W - 1) strokeBufferCtx.clearRect(maxX + 1, minY, W - maxX - 1, maxY - minY + 1);
+
+      const bw = maxX - minX + 1;
+      const bh = maxY - minY + 1;
       if (bw <= 0 || bh <= 0) return;
 
-      const img = strokeBufferCtx.getImageData(bbox.minX, bbox.minY, bw, bh);
+      const img = strokeBufferCtx.getImageData(minX, minY, bw, bh);
       const data = img.data;
       const colBuf = appState.collisionPixelBuffer;
+      const polys = art.polygons;
+      const targetColorIdx = appState.selectedColorIndex;
+      const isEraser = appState.isEraser;
 
       for (let y = 0; y < bh; y++) {
-        const rowOffset = (bbox.minY + y) * W + bbox.minX;
+        const rowOffset = (minY + y) * W + minX;
         for (let x = 0; x < bw; x++) {
-          if (colBuf[rowOffset + x] !== polyIdx) {
+          const polyIdx = colBuf[rowOffset + x];
+          if (polyIdx < 0) {
+            data[(y * bw + x) * 4 + 3] = 0;
+            continue;
+          }
+          // 橡皮擦模式允許擦除任何格子內的顏料；上色模式只允許塗在「目前選中色號」的格子內
+          if (!isEraser && polys[polyIdx].colorIndex !== targetColorIdx) {
             data[(y * bw + x) * 4 + 3] = 0;
           }
         }
       }
-      strokeBufferCtx.putImageData(img, bbox.minX, bbox.minY);
+      strokeBufferCtx.putImageData(img, minX, minY);
     }
 
     function replayRemoteStroke(strokeObj) {
@@ -2250,15 +2266,19 @@
       if (!art || !strokeObj || !strokeObj.points || strokeObj.points.length === 0) return;
 
       const pts = strokeObj.points;
-      const isClipped = strokeObj.clipPolyIndex !== undefined && strokeObj.clipPolyIndex >= 0;
+      const isClipped = Boolean(strokeObj.isClipped || (strokeObj.clipPolyIndex !== undefined && strokeObj.clipPolyIndex >= 0));
 
       if (isClipped) {
         strokeBufferCanvas.width = art.width;
         strokeBufferCanvas.height = art.height;
         strokeBufferCtx.clearRect(0, 0, art.width, art.height);
 
-        const prevClipIdx = appState.activeClipPolyIndex;
-        appState.activeClipPolyIndex = strokeObj.clipPolyIndex;
+        const prevSelectedIdx = appState.selectedColorIndex;
+        const prevDirty = appState.strokeDirtyBounds;
+        if (typeof strokeObj.targetColorIndex === 'number') {
+          appState.selectedColorIndex = strokeObj.targetColorIndex;
+        }
+        appState.strokeDirtyBounds = null;
 
         for (let i = 0; i < pts.length; i++) {
           const p0 = i === 0 ? pts[0] : pts[i - 1];
@@ -2268,7 +2288,8 @@
         applyPixelClipMaskToBuffer();
         paintLayerCtx.drawImage(strokeBufferCanvas, 0, 0);
         strokeBufferCtx.clearRect(0, 0, art.width, art.height);
-        appState.activeClipPolyIndex = prevClipIdx;
+        appState.selectedColorIndex = prevSelectedIdx;
+        appState.strokeDirtyBounds = prevDirty;
       } else {
         for (let i = 0; i < pts.length; i++) {
           const p0 = i === 0 ? pts[0] : pts[i - 1];
@@ -2598,10 +2619,7 @@
       appState.strokeDirtyBounds = null;
 
       if (appState.clipToPolygon) {
-        appState.activeClipPolyIndex = getPolygonIndexAt(artPt.x, artPt.y);
         strokeBufferCtx.clearRect(0, 0, appState.artwork.width, appState.artwork.height);
-      } else {
-        appState.activeClipPolyIndex = -1;
       }
 
       const colorHex = appState.artwork.palette[appState.selectedColorIndex]?.hex || '#d97706';
@@ -2703,7 +2721,8 @@
           bristle: appState.brush.bristle,
           preset: appState.brush.preset,
           isEraser: appState.isEraser,
-          clipPolyIndex: appState.clipToPolygon ? appState.activeClipPolyIndex : -1
+          isClipped: appState.clipToPolygon,
+          targetColorIndex: appState.selectedColorIndex
         };
         collabState.historyStrokes.push(strokePayload);
         if (collabState.historyStrokes.length > 400) collabState.historyStrokes.shift();
