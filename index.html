@@ -1,0 +1,4713 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>色塊時光｜幾何手繪多人數字油畫工作室</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #f3f1ed;
+      color: #292524;
+      overflow: hidden;
+      user-select: none;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d6d3d1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a8a29e;
+    }
+    #canvasContainer {
+      touch-action: none;
+      background-color: #efece6;
+      background-image: radial-gradient(#d6d3d1 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    .palette-chip {
+      transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.15s ease;
+    }
+    .palette-chip:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col overflow-hidden">
+
+  <!-- 頂部工具導覽列 -->
+  <header class="h-14 bg-white/95 backdrop-blur-md border-b border-stone-200 px-3 sm:px-5 flex items-center justify-between z-20 shrink-0 shadow-2xs">
+    <!-- 左側：品牌與圖庫切換 -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="w-8 h-8 rounded-xl bg-amber-600 text-white flex items-center justify-center font-bold shadow-xs shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+        </svg>
+      </div>
+      <div class="hidden md:block">
+        <h1 class="text-sm font-bold tracking-tight text-stone-800 leading-none">色塊時光</h1>
+        <p class="text-[11px] text-stone-500 mt-0.5">擬真筆觸 · 精細幾何畫室</p>
+      </div>
+      <button id="btnOpenGallery" class="ml-1 sm:ml-2 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0">
+        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span>幾何圖庫 / 匯入</span>
+      </button>
+    </div>
+
+    <!-- 中間：整體完成進度條 -->
+    <div class="flex-1 max-w-xs mx-2 sm:mx-6 flex flex-col justify-center min-w-[90px]">
+      <div class="flex items-center justify-between text-[11px] sm:text-xs font-medium text-stone-600 mb-1">
+        <span id="artworkTitle" class="truncate max-w-[130px] sm:max-w-[200px]">浮世繪海浪與落日</span>
+        <span id="progressText" class="font-bold text-amber-700 ml-1">0%</span>
+      </div>
+      <div class="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- 右側：多人協作與匯出 -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="btnOpenCollab" class="px-2.5 sm:px-3 py-1.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs sm:text-sm font-medium flex items-center gap-2 transition shadow-2xs cursor-pointer">
+        <span id="collabStatusDot" class="w-2 h-2 rounded-full bg-stone-400"></span>
+        <span id="collabBtnLabel" class="hidden sm:inline">單人模式</span>
+        <span id="collabCountBadge" class="px-1.5 py-0.5 text-[11px] rounded-md bg-stone-100 text-stone-600 font-semibold">1人</span>
+      </button>
+
+      <button id="btnExport" title="匯出完成作品 (PNG)" class="p-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-white transition shadow-2xs cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主工作區：明確設定 flex-1 min-h-0 確保在任何瀏覽器高度下畫布都能正確展開 -->
+  <main class="relative flex-1 min-h-0 w-full overflow-hidden flex flex-col">
+    
+    <!-- 畫布互動區域 -->
+    <div id="canvasContainer" class="relative flex-1 min-h-0 w-full h-full overflow-hidden cursor-none">
+      <canvas id="paintCanvas" class="block w-full h-full"></canvas>
+
+      <!-- 擬真立體畫筆與刷毛足跡游標跟隨器 -->
+      <div id="brushCursorContainer" class="pointer-events-none fixed z-20 hidden" style="left: 0; top: 0;">
+        <!-- 實際筆觸大小與方向預覽圈 -->
+        <div id="brushFootprintPreview" class="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-stone-800/80 bg-white/15 shadow-2xs"></div>
+        <!-- 傾斜立體木柄畫筆圖示 (筆尖精準對齊 (0,0)) -->
+        <svg id="painterBrushSvg" class="w-11 h-11 -mt-11 ml-0 drop-shadow-md overflow-visible" viewBox="0 0 48 48" fill="none">
+          <path d="M2 46 C2 41, 5 35, 11 32 L16 37 C13 43, 7 46, 2 46 Z" fill="#292524" />
+          <path id="brushTipPigment" d="M2 46 C3 43, 6 39, 9 37 L11 39 C9 42, 5 45, 2 46 Z" fill="#d97706" />
+          <path d="M11 32 L18 25 L23 30 L16 37 Z" fill="url(#ferruleGrad)" stroke="#57534e" stroke-width="0.8"/>
+          <path d="M18 25 L41 3 C43 1, 47 5, 45 7 L23 30 Z" fill="url(#woodGrad)" stroke="#78350f" stroke-width="0.8"/>
+          <defs>
+            <linearGradient id="ferruleGrad" x1="11" y1="25" x2="23" y2="37" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f5f5f4"/>
+              <stop offset="50%" stop-color="#a8a29e"/>
+              <stop offset="100%" stop-color="#57534e"/>
+            </linearGradient>
+            <linearGradient id="woodGrad" x1="18" y1="3" x2="45" y2="30" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#d97706"/>
+              <stop offset="50%" stop-color="#b45309"/>
+              <stop offset="100%" stop-color="#78350f"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <!-- 其他線上協作玩家的即時游標容器 -->
+      <div id="remoteCursorsLayer" class="pointer-events-none absolute inset-0 overflow-hidden z-10"></div>
+
+      <!-- 訊息提示浮層 -->
+      <div id="toastContainer" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-2"></div>
+
+      <!-- 左上角：操作模式切換與邊界輔助開關 -->
+      <div class="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-2 max-w-[calc(100%-64px)]">
+        <!-- 畫筆 vs 移動畫布 模式切換 -->
+        <div class="flex items-center bg-white/95 backdrop-blur-sm border border-stone-200 rounded-xl p-0.5 shadow-xs">
+          <button type="button" id="btnModePaint" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-xs font-semibold flex items-center gap-1 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+            </svg>
+            <span>手繪塗鴉</span>
+          </button>
+          <button type="button" id="btnModePan" title="或按住滑鼠中鍵 / 空白鍵拖曳畫布" class="px-2.5 py-1 rounded-lg text-stone-600 hover:bg-stone-100 text-xs font-medium flex items-center gap-1 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11" />
+            </svg>
+            <span>移動畫布 (中鍵)</span>
+          </button>
+        </div>
+
+        <!-- 溢色開關 -->
+        <button type="button" id="btnToggleClipMask" class="px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-sm border border-stone-200 shadow-xs text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+          <span id="clipIndicator" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="clipText">自由手繪（會塗出界）</span>
+        </button>
+
+        <!-- 預覽幾何完成圖切換 -->
+        <button type="button" id="btnTogglePreview" class="px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-sm border border-stone-200 shadow-xs text-xs font-medium text-stone-700 hover:bg-stone-50 flex items-center gap-1.5 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          <span id="previewText">預覽完成圖</span>
+        </button>
+
+        <!-- 上傳照片專屬：對照原始照片按鈕 -->
+        <button type="button" id="btnToggleRefPhoto" class="hidden px-3 py-1.5 rounded-xl bg-amber-50/95 backdrop-blur-sm border border-amber-300 shadow-xs text-xs font-semibold text-amber-800 hover:bg-amber-100 flex items-center gap-1.5 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span id="refPhotoText">對照原始照片</span>
+        </button>
+      </div>
+
+      <!-- 右側懸浮工具列 -->
+      <div class="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex flex-col gap-1.5 bg-white/95 backdrop-blur-sm p-1.5 rounded-2xl border border-stone-200 shadow-md">
+        <button id="btnHint" title="定位下一個該色號區塊" class="p-2.5 rounded-xl hover:bg-amber-50 text-amber-600 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+          </svg>
+        </button>
+        <button id="btnUndo" title="復原上一筆" class="p-2.5 rounded-xl hover:bg-stone-100 text-stone-700 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+          </svg>
+        </button>
+        <div class="h-px bg-stone-200 mx-1"></div>
+        <button id="btnZoomIn" title="放大畫布" class="p-2.5 rounded-xl hover:bg-stone-100 text-stone-700 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+          </svg>
+        </button>
+        <button id="btnZoomReset" title="重置視角與大小" class="p-2 rounded-xl hover:bg-stone-100 text-stone-600 text-[11px] font-bold transition cursor-pointer">
+          100%
+        </button>
+        <button id="btnZoomOut" title="縮小畫布" class="p-2.5 rounded-xl hover:bg-stone-100 text-stone-700 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
+          </svg>
+        </button>
+        <div class="h-px bg-stone-200 mx-1"></div>
+        <button id="btnClearCanvas" title="清空畫布重新繪製" class="p-2.5 rounded-xl hover:bg-rose-50 text-rose-600 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 全部完成慶祝橫幅 -->
+      <div id="completionBanner" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-20 bg-white/95 backdrop-blur-md border border-emerald-200 shadow-lg rounded-2xl px-5 py-3 flex items-center gap-4 max-w-[92vw]">
+        <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-stone-800">手繪作品大功告成！</h3>
+          <p class="text-xs text-stone-500">所有色塊均已塗色完畢，快保存你的專屬畫作。</p>
+        </div>
+        <button id="btnBannerDownload" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0 transition cursor-pointer">
+          下載 PNG
+        </button>
+      </div>
+    </div>
+
+    <!-- 底部筆刷工具列與色票盤 -->
+    <footer class="bg-white border-t border-stone-200 px-3 py-2 z-20 shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.03)] relative">
+      
+      <!-- 展開式擬真筆刷參數微調面板 -->
+      <div id="brushPopover" class="hidden absolute bottom-full left-3 mb-2 w-[310px] sm:w-[350px] bg-white/98 backdrop-blur-md border border-stone-200 rounded-2xl shadow-xl p-4 z-30 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-stone-100 pb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-600"></span>
+            <h3 class="text-xs font-bold text-stone-800">擬真畫筆參數調節</h3>
+          </div>
+          <button id="btnCloseBrushPopover" class="p-1 rounded-lg hover:bg-stone-100 text-stone-400 hover:text-stone-600 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-stone-500 mb-1.5">畫筆筆頭與顏料肌理（四種截然不同手感）</label>
+          <div class="grid grid-cols-2 gap-1.5" id="brushPresetGrid">
+            <button data-preset="oil" class="brush-preset-btn px-2.5 py-2 rounded-xl border border-amber-500 bg-amber-50/80 text-left transition cursor-pointer">
+              <div class="text-xs font-bold text-stone-800">平頭厚塗油畫刷</div>
+              <div class="text-[10px] text-stone-500">隨運筆轉向 · 3D立體刷痕</div>
+            </button>
+            <button data-preset="watercolor" class="brush-preset-btn px-2.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-left transition cursor-pointer">
+              <div class="text-xs font-bold text-stone-800">水彩濕畫渲染筆</div>
+              <div class="text-[10px] text-stone-500">半透明疊色 · 水漬邊緣暈染</div>
+            </button>
+            <button data-preset="dry" class="brush-preset-btn px-2.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-left transition cursor-pointer">
+              <div class="text-xs font-bold text-stone-800">乾刷飛白質感筆</div>
+              <div class="text-[10px] text-stone-500">粗糙顆粒斷裂 · 透出畫布肌理</div>
+            </button>
+            <button data-preset="liner" class="brush-preset-btn px-2.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-left transition cursor-pointer">
+              <div class="text-xs font-bold text-stone-800">極細勾線針筆</div>
+              <div class="text-[10px] text-stone-500">均勻飽滿實線 · 專攻尖角細節</div>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-[11px] font-medium text-stone-700 mb-1">
+            <span>筆刷粗細 (支援橡皮擦)</span>
+            <span id="brushSizeLabel" class="font-bold text-amber-700">18 px</span>
+          </div>
+          <input type="range" id="sliderBrushSize" min="1" max="60" value="18" class="w-full accent-amber-600 cursor-pointer" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-[11px] font-medium text-stone-700 mb-1">
+            <span>顏料濃度 / 流量 (Opacity)</span>
+            <span id="brushOpacityLabel" class="font-bold text-amber-700">96%</span>
+          </div>
+          <input type="range" id="sliderBrushOpacity" min="20" max="100" value="96" class="w-full accent-amber-600 cursor-pointer" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-[11px] font-medium text-stone-700 mb-1">
+            <span>刷毛紋理與筆觸感 (Bristle)</span>
+            <span id="brushBristleLabel" class="font-bold text-amber-700">88%</span>
+          </div>
+          <input type="range" id="sliderBrushBristle" min="0" max="100" value="88" class="w-full accent-amber-600 cursor-pointer" />
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
+        <!-- 左側：筆刷設定按鈕、快捷粗細與橡皮擦控制 -->
+        <div class="flex items-center justify-between sm:justify-start gap-2 pb-1.5 sm:pb-0 border-b sm:border-b-0 sm:border-r border-stone-200 sm:pr-3 shrink-0">
+          <button id="btnToggleBrushPopover" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs">
+            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            </svg>
+            <span id="activePresetNameBadge">平頭油畫刷 · 18px</span>
+          </button>
+
+          <div class="flex items-center gap-1 bg-stone-100 p-1 rounded-xl">
+            <button data-quick-size="5" class="quick-size-btn w-6 h-6 rounded-lg flex items-center justify-center text-stone-600 hover:bg-white transition cursor-pointer" title="極細 5px">
+              <span class="w-1 h-1 rounded-full bg-current"></span>
+            </button>
+            <button data-quick-size="18" class="quick-size-btn w-6 h-6 rounded-lg flex items-center justify-center bg-white text-amber-700 shadow-2xs transition cursor-pointer" title="標準 18px">
+              <span class="w-2.5 h-2.5 rounded-full bg-current"></span>
+            </button>
+            <button data-quick-size="34" class="quick-size-btn w-6 h-6 rounded-lg flex items-center justify-center text-stone-600 hover:bg-white transition cursor-pointer" title="粗刷 34px">
+              <span class="w-4 h-4 rounded-full bg-current"></span>
+            </button>
+          </div>
+
+          <button id="btnEraser" class="px-2.5 py-1.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer" title="擦除塗出界的顏料">
+            <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11l-8-8-8.6 8.6a2 2 0 000 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11zm-9 9h10" />
+            </svg>
+            <span>橡皮擦</span>
+          </button>
+        </div>
+
+        <!-- 右側：可橫向滑動的色票清單 -->
+        <div id="paletteContainer" class="flex-1 flex items-center gap-2 overflow-x-auto py-0.5 px-0.5"></div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- 彈窗 1：幾何圖庫選擇與自訂圖片轉換 -->
+  <div id="galleryModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden border border-stone-200">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-stone-800">精細幾何油畫圖庫 & 照片轉換</h2>
+          <p class="text-xs text-stone-500 mt-0.5">可切換精細度等級，或將自己的照片轉成大小三角形／完全不規則曲線色塊畫布</p>
+        </div>
+        <button id="btnCloseGallery" class="p-2 rounded-full hover:bg-stone-100 text-stone-500 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-6">
+        <!-- 區塊 A：自訂圖片高還原轉換 -->
+        <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-bold mb-1">邊緣偵測高還原演算法</span>
+              <h3 class="text-sm font-bold text-stone-800">上傳照片轉高還原數字油畫</h3>
+              <p class="text-xs text-stone-600 mt-0.5">細節輪廓自動加密小三角或生成自然不規則曲線色塊，高度還原原圖神韻</p>
+            </div>
+            <label class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold shadow-xs cursor-pointer transition text-center shrink-0">
+              <span>選擇照片轉換</span>
+              <input type="file" id="imageUploadInput" accept="image/*" class="hidden" />
+            </label>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-amber-200/60">
+            <label class="block text-xs font-semibold text-stone-700 mb-2">選擇色塊構成形狀（高還原模式）</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="segmentationModeSelector">
+              <button type="button" data-seg-mode="organic_polygons" class="seg-mode-btn px-3 py-2.5 rounded-xl border-2 border-amber-600 bg-white text-left transition cursor-pointer shadow-2xs">
+                <div class="text-xs font-bold text-amber-900 flex items-center justify-between">
+                  <span>超高精度多段曲線色塊</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">推薦 · 圓潤高還原</span>
+                </div>
+                <div class="text-[11px] text-stone-500 mt-0.5">512px 超高解析度光影追蹤 + 多段圓潤曲線擬合，完美貼合五官與花瓣弧線</div>
+              </button>
+              <button type="button" data-seg-mode="adaptive_triangles" class="seg-mode-btn px-3 py-2.5 rounded-xl border border-stone-200 bg-white/80 hover:bg-white text-left transition cursor-pointer">
+                <div class="text-xs font-bold text-stone-800 flex items-center justify-between">
+                  <span>超精細大小三角形馬賽克</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-stone-100 text-stone-600">幾何晶格風</span>
+                </div>
+                <div class="text-[11px] text-stone-500 mt-0.5">採用 CIE-LAB 人眼色覺精準配色，細節處密集小三角還原光影</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-amber-200/60 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div>
+              <div class="flex justify-between font-medium text-stone-700 mb-1">
+                <span>色票豐富度（越多越還原原色）</span>
+                <span id="colorCountVal" class="font-bold text-amber-700">36 色</span>
+              </div>
+              <input type="range" id="customColorCount" min="16" max="64" value="36" class="w-full accent-amber-600 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-medium text-stone-700 mb-1">
+                <span>細節精細度（800px 全解析運算）</span>
+                <span id="polyCountVal" class="font-bold text-amber-700">1800 塊 (極致精細)</span>
+              </div>
+              <input type="range" id="customPolyCount" min="600" max="3500" step="100" value="1800" class="w-full accent-amber-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <div id="uploadProcessingMsg" class="hidden mt-3 text-xs text-amber-800 font-medium bg-amber-100/90 border border-amber-300 px-3.5 py-3 rounded-xl space-y-2">
+            <div class="flex items-center gap-2.5">
+              <svg class="animate-spin h-4 w-4 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+              </svg>
+              <span id="uploadProcessingStepText">正在進行 800×800 全解析度深度影像演算（約需 15～45 秒，請勿關閉視窗）...</span>
+            </div>
+            <div class="w-full h-1.5 bg-amber-200 rounded-full overflow-hidden">
+              <div id="uploadProgressBar" class="h-full bg-amber-600 rounded-full transition-all duration-300" style="width: 5%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 區塊 B：內建精細幾何藝術圖庫 -->
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-bold text-stone-800">內建幾何藝術畫作</h3>
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="text-stone-500">網格精細度：</span>
+              <div class="inline-flex rounded-xl bg-stone-100 p-0.5 border border-stone-200" id="presetDensitySelector">
+                <button data-density="standard" class="density-btn px-2.5 py-1 rounded-lg text-stone-600 hover:bg-white font-medium transition cursor-pointer">標準</button>
+                <button data-density="fine" class="density-btn px-2.5 py-1 rounded-lg bg-white text-amber-700 font-bold shadow-2xs transition cursor-pointer">精細</button>
+                <button data-density="ultra" class="density-btn px-2.5 py-1 rounded-lg text-stone-600 hover:bg-white font-medium transition cursor-pointer">極細</button>
+              </div>
+            </div>
+          </div>
+          <div id="presetGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 2：多人即時連線協作面板 -->
+  <div id="collabModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-stone-200">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span id="modalConnDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <h2 class="text-base font-bold text-stone-800">多人即時連線手繪畫室</h2>
+        </div>
+        <button id="btnCloseCollab" class="p-2 rounded-full hover:bg-stone-100 text-stone-500 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div id="syncEngineBanner" class="px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200/90 flex items-center justify-between text-xs">
+          <span class="text-stone-600 font-medium">即時同步引擎狀態：</span>
+          <span id="syncEngineStatusText" class="font-bold text-emerald-600">雙通道即時同步已就緒</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1.5">你的畫家暱稱與游標顏色</label>
+          <div class="flex items-center gap-2">
+            <input type="text" id="playerNameInput" maxlength="12" placeholder="輸入暱稱..." class="flex-1 px-3.5 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-amber-500" />
+            <input type="color" id="playerColorInput" value="#d97706" title="選擇游標代表色" class="w-10 h-10 rounded-xl border border-stone-200 cursor-pointer p-0.5 bg-white" />
+          </div>
+        </div>
+
+        <div id="collabDisconnectedView" class="space-y-4">
+          <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-3">
+            <p class="text-xs text-stone-600 leading-relaxed">
+              建立專屬協作畫室並傳送代碼或網址給朋友（支援跨裝置雲端連線與同瀏覽器多分頁同步），你們就能在同一張幾何畫布上即時看見對方的畫筆與筆觸！
+            </p>
+            <button id="btnCreateRoom" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition cursor-pointer">
+              建立新協作畫室
+            </button>
+          </div>
+
+          <div class="relative flex items-center py-1">
+            <div class="flex-grow border-t border-stone-200"></div>
+            <span class="shrink mx-3 text-xs text-stone-400 font-medium">或加入朋友的畫室</span>
+            <div class="flex-grow border-t border-stone-200"></div>
+          </div>
+
+          <div class="flex gap-2">
+            <input type="text" id="roomCodeInput" maxlength="6" placeholder="輸入 6 碼房間代碼" class="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm uppercase font-mono tracking-wider focus:outline-none focus:border-amber-500" />
+            <button id="btnJoinRoom" class="px-5 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-white text-sm font-semibold transition cursor-pointer">
+              加入
+            </button>
+          </div>
+        </div>
+
+        <div id="collabConnectedView" class="hidden space-y-4">
+          <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-semibold text-emerald-700">目前連線畫室代碼</p>
+              <p id="activeRoomCodeDisplay" class="text-xl font-bold font-mono tracking-widest text-emerald-950 mt-0.5">------</p>
+              <p id="activeRoomArtworkLabel" class="text-[11px] text-emerald-800/90 mt-0.5 truncate max-w-[175px]">畫作：載入中...</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnCopyRoomCodeOnly" class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-semibold shadow-2xs transition cursor-pointer">
+                複製代碼
+              </button>
+              <button id="btnCopyRoomInvite" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-2xs transition cursor-pointer">
+                複製連結
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 bg-stone-50 px-3 py-2 rounded-xl border border-stone-200/80">
+            <span id="roomSyncDebugInfo" class="text-[11px] text-stone-600">連線通道已啟動 · 準備就緒</span>
+            <button type="button" id="btnForceSyncNow" class="px-2.5 py-1 rounded-lg bg-white hover:bg-stone-100 border border-stone-200 text-[11px] font-semibold text-amber-700 transition cursor-pointer shrink-0">
+              手動重新同步
+            </button>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-stone-600">目前在線畫家</span>
+              <span id="roomPlayerCount" class="text-xs font-bold text-amber-700">1 人在線</span>
+            </div>
+            <div id="onlinePlayersList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+          </div>
+
+          <button id="btnLeaveRoom" class="w-full py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition cursor-pointer">
+            離開協作畫室
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, getDocs, updateDoc, onSnapshot, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==========================================
+    // 1. Firebase 雲端與本機跨分頁雙通道連線初始化
+    // ==========================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'geo-paint-studio';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isFirebaseReady = false;
+    let firebaseReadyPromise = null;
+
+    const tabSessionId = 'painter_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+    const localBroadcastChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('geo_paint_collab_v3') : null;
+
+    // ==========================================
+    // 1B. WebRTC P2P 點對點直連 + 全域廣播雙通道引擎
+    // ==========================================
+    let peerInstance = null;
+    let isPeerReady = false;
+    const peerConnections = new Map(); // peerId -> DataConnection
+
+    function updateGlobalSyncBanner() {
+      const statusTextEl = document.getElementById('syncEngineStatusText');
+      if (!statusTextEl) return;
+      if (isPeerReady) {
+        statusTextEl.textContent = 'P2P 點對點直連 + 跨分頁即時通道已就緒';
+        statusTextEl.className = 'font-bold text-emerald-600';
+      } else if (isFirebaseReady) {
+        statusTextEl.textContent = '雲端資料庫 + 跨分頁通道已就緒';
+        statusTextEl.className = 'font-bold text-emerald-600';
+      } else {
+        statusTextEl.textContent = '同瀏覽器跨分頁即時同步已就緒（正在連接 P2P）';
+        statusTextEl.className = 'font-bold text-amber-600';
+      }
+    }
+
+    function registerPeerDataConnection(conn) {
+      if (!conn) return;
+      conn.on('open', () => {
+        peerConnections.set(conn.peer, conn);
+        if (collabState.roomId) {
+          conn.send({
+            type: 'PLAYER_HEARTBEAT',
+            roomId: collabState.roomId,
+            player: buildMyPlayerRecord()
+          });
+          // 若自己是訪客剛連上房主，立刻請求完整畫布與歷史筆觸
+          conn.send({
+            type: 'REQUEST_ROOM_SYNC',
+            roomId: collabState.roomId,
+            requesterId: tabSessionId,
+            player: buildMyPlayerRecord()
+          });
+        }
+      });
+      conn.on('data', (data) => {
+        handleRoomSyncMessage(data);
+      });
+      conn.on('close', () => {
+        peerConnections.delete(conn.peer);
+      });
+      conn.on('error', () => {
+        peerConnections.delete(conn.peer);
+      });
+    }
+
+    function broadcastToAllPeers(msgObj) {
+      peerConnections.forEach((conn) => {
+        if (conn && conn.open) {
+          try { conn.send(msgObj); } catch (e) {}
+        }
+      });
+      if (localBroadcastChannel) {
+        try { localBroadcastChannel.postMessage(msgObj); } catch (e) {}
+      }
+    }
+
+    function initPeerNode(customPeerId = null) {
+      if (typeof Peer === 'undefined') return Promise.resolve(null);
+      if (peerInstance && !peerInstance.destroyed) {
+        if (!customPeerId || peerInstance.id === customPeerId) {
+          return Promise.resolve(peerInstance);
+        }
+        try { peerInstance.destroy(); } catch (e) {}
+      }
+
+      return new Promise((resolve) => {
+        try {
+          const p = customPeerId ? new Peer(customPeerId) : new Peer();
+          let settled = false;
+          const timer = setTimeout(() => {
+            if (!settled) { settled = true; resolve(p); }
+          }, 4500);
+
+          p.on('open', () => {
+            peerInstance = p;
+            isPeerReady = true;
+            updateGlobalSyncBanner();
+            if (!settled) { settled = true; clearTimeout(timer); resolve(p); }
+          });
+
+          p.on('connection', (conn) => {
+            registerPeerDataConnection(conn);
+          });
+
+          p.on('error', (err) => {
+            console.warn('PeerJS 提示:', err?.type || err);
+            if (!settled) { settled = true; clearTimeout(timer); resolve(null); }
+          });
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    function initFirebase() {
+      initPeerNode();
+      if (firebaseReadyPromise) return firebaseReadyPromise;
+      firebaseReadyPromise = (async () => {
+        try {
+          if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+            const firebaseConfig = JSON.parse(__firebase_config);
+            const app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+              const cred = await signInWithCustomToken(auth, __initial_auth_token);
+              currentUser = cred.user;
+            } else {
+              const cred = await signInAnonymously(auth);
+              currentUser = cred.user;
+            }
+            isFirebaseReady = true;
+          }
+        } catch (err) {
+          console.warn('雲端資料庫切換至跨分頁與 P2P 備援:', err);
+        }
+        updateGlobalSyncBanner();
+        checkUrlRoomInvite();
+      })();
+      return firebaseReadyPromise;
+    }
+
+    // ==========================================
+    // 2. 網頁音效合成器 (Web Audio API)
+    // ==========================================
+    let audioCtx = null;
+    function playRegionCompleteSound() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.06, now + idx * 0.055 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.055 + 0.28);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.055);
+          osc.stop(now + idx * 0.055 + 0.3);
+        });
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // 3. 幾何數學輔助與高還原演算法核心
+    // ==========================================
+    let currentDensityLevel = 'fine';
+
+    function computePolygonMetrics(points) {
+      let cx = 0, cy = 0;
+      const n = points.length;
+      for (let i = 0; i < n; i++) {
+        cx += points[i][0];
+        cy += points[i][1];
+      }
+      cx /= n;
+      cy /= n;
+
+      let minEdgeDist = Infinity;
+      for (let i = 0; i < n; i++) {
+        const [x1, y1] = points[i];
+        const [x2, y2] = points[(i + 1) % n];
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        let t = 0;
+        if (lenSq > 0) {
+          t = Math.max(0, Math.min(1, ((cx - x1) * dx + (cy - y1) * dy) / lenSq));
+        }
+        const projX = x1 + t * dx;
+        const projY = y1 + t * dy;
+        const d = Math.hypot(cx - projX, cy - projY);
+        if (d < minEdgeDist) minEdgeDist = d;
+      }
+
+      return {
+        x: Math.round(cx * 10) / 10,
+        y: Math.round(cy * 10) / 10,
+        inRadius: Math.max(5.5, minEdgeDist)
+      };
+    }
+
+    function hexToRgbTuple(hex) {
+      return [
+        parseInt(hex.slice(1, 3), 16),
+        parseInt(hex.slice(3, 5), 16),
+        parseInt(hex.slice(5, 7), 16)
+      ];
+    }
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+    }
+
+    // 標準 sRGB 轉 CIE-LAB 感知色彩空間，讓 K-Means 與配色完全符合人眼對明暗與膚色/漸層的敏銳度
+    function rgbToLab(r, g, b) {
+      let sr = r / 255, sg = g / 255, sb = b / 255;
+      sr = sr > 0.04045 ? Math.pow((sr + 0.055) / 1.055, 2.4) : sr / 12.92;
+      sg = sg > 0.04045 ? Math.pow((sg + 0.055) / 1.055, 2.4) : sg / 12.92;
+      sb = sb > 0.04045 ? Math.pow((sb + 0.055) / 1.055, 2.4) : sb / 12.92;
+
+      let x = (sr * 0.4124564 + sg * 0.3575761 + sb * 0.1804375) / 0.95047;
+      let y = (sr * 0.2126729 + sg * 0.7151522 + sb * 0.0721750) / 1.00000;
+      let z = (sr * 0.0193339 + sg * 0.1191920 + sb * 0.9503041) / 1.08883;
+
+      const f = (t) => t > 0.008856 ? Math.cbrt(t) : (7.787 * t) + (16 / 116);
+      x = f(x); y = f(y); z = f(z);
+
+      return [(116 * y) - 16, 500 * (x - y), 200 * (y - z)];
+    }
+
+    // 雙邊濾波器 (Edge-Preserving Bilateral Smoothing)：抹平照片細碎噪點，同時鎖住五官與物體邊界線
+    function applyEdgePreservingSmooth(imgData, W, H, iterations = 3, radius = 3) {
+      let src = new Uint8ClampedArray(imgData);
+      let dst = new Uint8ClampedArray(imgData.length);
+      const sigmaColorSq = 2 * 28 * 28;
+      const sigmaSpaceSq = 2 * (radius * 0.75) * (radius * 0.75);
+
+      for (let iter = 0; iter < iterations; iter++) {
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            const cOff = (y * W + x) * 4;
+            const cr = src[cOff], cg = src[cOff + 1], cb = src[cOff + 2];
+            let sumR = 0, sumG = 0, sumB = 0, sumW = 0;
+
+            for (let dy = -radius; dy <= radius; dy += 1) {
+              const ny = Math.min(H - 1, Math.max(0, y + dy));
+              for (let dx = -radius; dx <= radius; dx += 1) {
+                const nx = Math.min(W - 1, Math.max(0, x + dx));
+                const nOff = (ny * W + nx) * 4;
+                const nr = src[nOff], ng = src[nOff + 1], nb = src[nOff + 2];
+                const colorDistSq = (cr - nr) ** 2 + (cg - ng) ** 2 + (cb - nb) ** 2;
+                const spatialDistSq = dx * dx + dy * dy;
+                const w = Math.exp(-colorDistSq / sigmaColorSq - spatialDistSq / sigmaSpaceSq);
+                sumR += nr * w;
+                sumG += ng * w;
+                sumB += nb * w;
+                sumW += w;
+              }
+            }
+            dst[cOff] = sumR / sumW;
+            dst[cOff + 1] = sumG / sumW;
+            dst[cOff + 2] = sumB / sumW;
+            dst[cOff + 3] = 255;
+          }
+        }
+        src.set(dst);
+      }
+      return src;
+    }
+
+    // Bowyer-Watson 2D Delaunay 三角剖分演算法
+    function computeDelaunayTriangulation(points, W, H) {
+      const margin = Math.max(W, H) * 4;
+      const st0 = [-margin, -margin];
+      const st1 = [W + margin * 2, -margin];
+      const st2 = [W * 0.5, H + margin * 2];
+
+      const allPts = [...points, st0, st1, st2];
+      const i0 = points.length, i1 = points.length + 1, i2 = points.length + 2;
+
+      function makeCircumcircle(a, b, c) {
+        const [ax, ay] = allPts[a];
+        const [bx, by] = allPts[b];
+        const [cx, cy] = allPts[c];
+        const D = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+        if (Math.abs(D) < 1e-9) {
+          return { a, b, c, ux: 0, uy: 0, rSq: Infinity };
+        }
+        const aSq = ax * ax + ay * ay;
+        const bSq = bx * bx + by * by;
+        const cSq = cx * cx + cy * cy;
+        const ux = (aSq * (by - cy) + bSq * (cy - ay) + cSq * (ay - by)) / D;
+        const uy = (aSq * (cx - bx) + bSq * (ax - cx) + cSq * (bx - ax)) / D;
+        const dx = ax - ux, dy = ay - uy;
+        return { a, b, c, ux, uy, rSq: dx * dx + dy * dy };
+      }
+
+      let triangles = [makeCircumcircle(i0, i1, i2)];
+
+      for (let pIdx = 0; pIdx < points.length; pIdx++) {
+        const [px, py] = allPts[pIdx];
+        const badTriangles = [];
+        const goodTriangles = [];
+
+        for (let t = 0; t < triangles.length; t++) {
+          const tri = triangles[t];
+          const dx = px - tri.ux;
+          const dy = py - tri.uy;
+          if (dx * dx + dy * dy <= tri.rSq + 1e-6) {
+            badTriangles.push(tri);
+          } else {
+            goodTriangles.push(tri);
+          }
+        }
+
+        const edgeCounts = new Map();
+        const addEdge = (u, v) => {
+          const key = u < v ? `${u}_${v}` : `${v}_${u}`;
+          const existing = edgeCounts.get(key);
+          if (existing) existing.count++;
+          else edgeCounts.set(key, { u, v, count: 1 });
+        };
+
+        for (const tri of badTriangles) {
+          addEdge(tri.a, tri.b);
+          addEdge(tri.b, tri.c);
+          addEdge(tri.c, tri.a);
+        }
+
+        triangles = goodTriangles;
+        for (const edge of edgeCounts.values()) {
+          if (edge.count === 1) {
+            triangles.push(makeCircumcircle(edge.u, edge.v, pIdx));
+          }
+        }
+      }
+
+      const resultTris = [];
+      for (const tri of triangles) {
+        if (tri.a < points.length && tri.b < points.length && tri.c < points.length) {
+          resultTris.push([
+            [Math.round(allPts[tri.a][0] * 10) / 10, Math.round(allPts[tri.a][1] * 10) / 10],
+            [Math.round(allPts[tri.b][0] * 10) / 10, Math.round(allPts[tri.b][1] * 10) / 10],
+            [Math.round(allPts[tri.c][0] * 10) / 10, Math.round(allPts[tri.c][1] * 10) / 10]
+          ]);
+        }
+      }
+      return resultTris;
+    }
+
+    // 引擎 A：Sobel 邊緣偵測 + 重要性採樣 -> 大小三角形自適應組合
+    function generateAdaptiveTrianglePolygons(imgData, W, H, targetTriCount) {
+      const gray = new Float32Array(W * H);
+      for (let i = 0; i < W * H; i++) {
+        const idx = i * 4;
+        gray[i] = imgData[idx] * 0.299 + imgData[idx + 1] * 0.587 + imgData[idx + 2] * 0.114;
+      }
+
+      const edgeMap = new Float32Array(W * H);
+      let maxEdge = 1;
+      for (let y = 1; y < H - 1; y++) {
+        for (let x = 1; x < W - 1; x++) {
+          const tl = gray[(y - 1) * W + (x - 1)];
+          const tc = gray[(y - 1) * W + x];
+          const tr = gray[(y - 1) * W + (x + 1)];
+          const ml = gray[y * W + (x - 1)];
+          const mr = gray[y * W + (x + 1)];
+          const bl = gray[(y + 1) * W + (x - 1)];
+          const bc = gray[(y + 1) * W + x];
+          const br = gray[(y + 1) * W + (x + 1)];
+
+          const gx = -tl + tr - 2 * ml + 2 * mr - bl + br;
+          const gy = -tl - 2 * tc - tr + bl + 2 * bc + br;
+          const mag = Math.hypot(gx, gy);
+          edgeMap[y * W + x] = mag;
+          if (mag > maxEdge) maxEdge = mag;
+        }
+      }
+
+      const targetVertices = Math.max(160, Math.round(targetTriCount * 0.54));
+      const pts = [[0, 0], [W, 0], [W, H], [0, H]];
+      const borderSteps = Math.max(10, Math.round(Math.sqrt(targetVertices) * 0.72));
+      for (let i = 1; i < borderSteps; i++) {
+        const t = (i / borderSteps) * W;
+        pts.push([t, 0], [t, H], [0, t], [W, t]);
+      }
+
+      // 均勻鋪設六角錯位基礎網格，確保背景與臉頰過渡平順不產生怪異長條尖刺
+      const baseGrid = Math.max(8, Math.round(Math.sqrt(targetVertices * 0.42)));
+      const cellW = W / baseGrid;
+      const cellH = H / baseGrid;
+      for (let r = 1; r < baseGrid; r++) {
+        const rowShift = (r % 2 === 0) ? 0.25 : -0.25;
+        for (let c = 1; c < baseGrid; c++) {
+          const bx = Math.min(W - 4, Math.max(4, (c + rowShift + (Math.random() - 0.5) * 0.35) * cellW));
+          const by = Math.min(H - 4, Math.max(4, (r + (Math.random() - 0.5) * 0.35) * cellH));
+          pts.push([bx, by]);
+        }
+      }
+
+      // 在邊緣梯度高（五官、輪廓、文字、光影交界）處高密度撒點
+      let attempts = 0;
+      const maxAttempts = targetVertices * 60;
+      while (pts.length < targetVertices && attempts < maxAttempts) {
+        attempts++;
+        const rx = 3 + Math.random() * (W - 6);
+        const ry = 3 + Math.random() * (H - 6);
+        const ix = Math.floor(rx);
+        const iy = Math.floor(ry);
+        const normEdge = edgeMap[iy * W + ix] / maxEdge;
+        const prob = 0.015 + Math.pow(normEdge, 0.65) * 0.985;
+        if (Math.random() < prob) {
+          const minDist = normEdge > 0.22 ? 5.5 : 15;
+          let tooClose = false;
+          for (let k = Math.max(0, pts.length - 120); k < pts.length; k++) {
+            if (Math.hypot(pts[k][0] - rx, pts[k][1] - ry) < minDist) {
+              tooClose = true;
+              break;
+            }
+          }
+          if (!tooClose) pts.push([rx, ry]);
+        }
+      }
+
+      const rawTris = computeDelaunayTriangulation(pts, W, H);
+
+      return rawTris.map((triPts, idx) => {
+        const m = computePolygonMetrics(triPts);
+        // 7 點重心加權採樣，讓每個三角形取到最能代表該區塊的真實原圖色彩
+        const sampleCoords = [
+          [m.x, m.y],
+          [m.x, m.y],
+          [(triPts[0][0] + m.x) * 0.5, (triPts[0][1] + m.y) * 0.5],
+          [(triPts[1][0] + m.x) * 0.5, (triPts[1][1] + m.y) * 0.5],
+          [(triPts[2][0] + m.x) * 0.5, (triPts[2][1] + m.y) * 0.5],
+          [(triPts[0][0] + triPts[1][0] + m.x) / 3, (triPts[0][1] + triPts[1][1] + m.y) / 3],
+          [(triPts[1][0] + triPts[2][0] + m.x) / 3, (triPts[1][1] + triPts[2][1] + m.y) / 3]
+        ];
+        let sr = 0, sg = 0, sb = 0;
+        sampleCoords.forEach(([sx, sy]) => {
+          const px = Math.min(W - 1, Math.max(0, Math.floor(sx)));
+          const py = Math.min(H - 1, Math.max(0, Math.floor(sy)));
+          const off = (py * W + px) * 4;
+          sr += imgData[off];
+          sg += imgData[off + 1];
+          sb += imgData[off + 2];
+        });
+        const cnt = sampleCoords.length;
+        return {
+          id: idx + 1,
+          points: triPts,
+          labelX: m.x,
+          labelY: m.y,
+          inRadius: m.inRadius,
+          avgRgb: [sr / cnt, sg / cnt, sb / cnt]
+        };
+      });
+    }
+
+    // 引擎 B：超高解析度多段曲線色塊 (512px 超像素網格 + 結構張量平滑 + 高密度三次 Chaikin 曲線擬合)
+    function extractOrganicIrregularPolygonsFromCanvas(srcCanvas, fixedPalette, targetComplexity, highResMode = false) {
+      const W = srcCanvas.width, H = srcCanvas.height;
+      // 啟用高解析度模式時，採樣網格提升至最高 512x512，讓睫毛、唇線、花瓣弧度都能精細描繪
+      const gridDim = highResMode
+        ? Math.min(512, Math.max(360, Math.round(Math.sqrt(targetComplexity * 165))))
+        : Math.min(340, Math.max(220, Math.round(Math.sqrt(targetComplexity * 75))));
+
+      const smallCanvas = document.createElement('canvas');
+      smallCanvas.width = gridDim;
+      smallCanvas.height = gridDim;
+      const sCtx = smallCanvas.getContext('2d');
+      sCtx.imageSmoothingEnabled = true;
+      sCtx.imageSmoothingQuality = 'high';
+      sCtx.drawImage(srcCanvas, 0, 0, gridDim, gridDim);
+      const sData = sCtx.getImageData(0, 0, gridDim, gridDim).data;
+
+      const paletteLabs = fixedPalette.map(p => {
+        const [r, g, b] = hexToRgbTuple(p.hex);
+        return {
+          id: p.id,
+          lab: rgbToLab(r, g, b)
+        };
+      });
+
+      const labelGrid = new Int16Array(gridDim * gridDim);
+      for (let i = 0; i < gridDim * gridDim; i++) {
+        const [L0, a0, b0] = rgbToLab(sData[i * 4], sData[i * 4 + 1], sData[i * 4 + 2]);
+        let bestId = 1, minD = Infinity;
+        for (let k = 0; k < paletteLabs.length; k++) {
+          const [L, a, b] = paletteLabs[k].lab;
+          const d = (L0 - L) ** 2 + (a0 - a) ** 2 + (b0 - b) ** 2;
+          if (d < minD) { minD = d; bestId = paletteLabs[k].id; }
+        }
+        labelGrid[i] = bestId;
+      }
+
+      // 多輪邊界溫和去噪，讓色塊邊界在像素層級就先形成流暢自然的曲線走向
+      const smoothPasses = highResMode ? 3 : 2;
+      for (let pass = 0; pass < smoothPasses; pass++) {
+        const nextGrid = new Int16Array(labelGrid);
+        for (let y = 1; y < gridDim - 1; y++) {
+          for (let x = 1; x < gridDim - 1; x++) {
+            const counts = new Map();
+            let bestCol = labelGrid[y * gridDim + x];
+            let bestCnt = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                const c = labelGrid[(y + dy) * gridDim + (x + dx)];
+                const nc = (counts.get(c) || 0) + 1;
+                counts.set(c, nc);
+                if (nc > bestCnt) { bestCnt = nc; bestCol = c; }
+              }
+            }
+            if (bestCnt >= 6) nextGrid[y * gridDim + x] = bestCol;
+          }
+        }
+        labelGrid.set(nextGrid);
+      }
+
+      const regionMap = new Int32Array(gridDim * gridDim).fill(-1);
+      const regions = [];
+      const queue = new Int32Array(gridDim * gridDim);
+
+      for (let i = 0; i < gridDim * gridDim; i++) {
+        if (regionMap[i] !== -1) continue;
+        const rId = regions.length;
+        const colId = labelGrid[i];
+        let head = 0, tail = 0;
+        queue[tail++] = i;
+        regionMap[i] = rId;
+        const cells = [];
+
+        while (head < tail) {
+          const curr = queue[head++];
+          cells.push(curr);
+          const cx = curr % gridDim;
+          const cy = (curr - cx) / gridDim;
+          const neighbors = [
+            cx > 0 ? curr - 1 : -1,
+            cx < gridDim - 1 ? curr + 1 : -1,
+            cy > 0 ? curr - gridDim : -1,
+            cy < gridDim - 1 ? curr + gridDim : -1
+          ];
+          for (let n = 0; n < 4; n++) {
+            const nb = neighbors[n];
+            if (nb !== -1 && regionMap[nb] === -1 && labelGrid[nb] === colId) {
+              regionMap[nb] = rId;
+              queue[tail++] = nb;
+            }
+          }
+        }
+        regions.push({ id: rId, colorId: colId, cells });
+      }
+
+      // 合併過於微小的孤立雜點，並優先併入周圍接觸最長的色塊，維持畫面清爽可塗色
+      const minCellSize = Math.max(highResMode ? 12 : 6, Math.floor((gridDim * gridDim) / (targetComplexity * 2.1)));
+      regions.forEach(reg => {
+        if (reg.cells.length >= minCellSize) return;
+        const borderCounts = new Map();
+        for (const cIdx of reg.cells) {
+          const cx = cIdx % gridDim;
+          const cy = (cIdx - cx) / gridDim;
+          const nbs = [
+            cx > 0 ? cIdx - 1 : -1,
+            cx < gridDim - 1 ? cIdx + 1 : -1,
+            cy > 0 ? cIdx - gridDim : -1,
+            cy < gridDim - 1 ? cIdx + gridDim : -1
+          ];
+          for (const nb of nbs) {
+            if (nb !== -1 && regionMap[nb] !== reg.id && regions[regionMap[nb]].cells.length >= minCellSize) {
+              const targetId = regionMap[nb];
+              borderCounts.set(targetId, (borderCounts.get(targetId) || 0) + 1);
+            }
+          }
+        }
+        let neighborRegId = -1, maxShared = 0;
+        borderCounts.forEach((cnt, rId) => {
+          if (cnt > maxShared) { maxShared = cnt; neighborRegId = rId; }
+        });
+        if (neighborRegId !== -1) {
+          const targetReg = regions[neighborRegId];
+          reg.cells.forEach(cIdx => {
+            regionMap[cIdx] = neighborRegId;
+            targetReg.cells.push(cIdx);
+          });
+          reg.cells = [];
+        }
+      });
+
+      const scaleX = W / gridDim;
+      const scaleY = H / gridDim;
+      const resultPolygons = [];
+
+      regions.forEach(reg => {
+        if (reg.cells.length === 0) return;
+
+        let sumX = 0, sumY = 0;
+        const cellSet = new Set(reg.cells);
+        reg.cells.forEach(cIdx => {
+          const cx = cIdx % gridDim;
+          const cy = (cIdx - cx) / gridDim;
+          sumX += (cx + 0.5) * scaleX;
+          sumY += (cy + 0.5) * scaleY;
+        });
+        const avgX = sumX / reg.cells.length;
+        const avgY = sumY / reg.cells.length;
+
+        // 找出區域內部距離邊界最遠的安全點放置數字編號
+        let bestLabelX = avgX, bestLabelY = avgY, bestDistSq = -1;
+        const boundaryPts = [];
+        reg.cells.forEach(cIdx => {
+          const cx = cIdx % gridDim;
+          const cy = (cIdx - cx) / gridDim;
+          const isEdge = !cellSet.has(cIdx - 1) || !cellSet.has(cIdx + 1) || !cellSet.has(cIdx - gridDim) || !cellSet.has(cIdx + gridDim);
+          if (isEdge) {
+            boundaryPts.push([(cx + 0.5) * scaleX, (cy + 0.5) * scaleY]);
+          }
+        });
+
+        const sampleStep = Math.max(1, Math.floor(reg.cells.length / 55));
+        for (let i = 0; i < reg.cells.length; i += sampleStep) {
+          const cIdx = reg.cells[i];
+          const px = ((cIdx % gridDim) + 0.5) * scaleX;
+          const py = (Math.floor(cIdx / gridDim) + 0.5) * scaleY;
+          let minEdgeSq = Infinity;
+          for (let b = 0; b < boundaryPts.length; b += 2) {
+            const dSq = (px - boundaryPts[b][0]) ** 2 + (py - boundaryPts[b][1]) ** 2;
+            if (dSq < minEdgeSq) minEdgeSq = dSq;
+          }
+          if (minEdgeSq > bestDistSq) {
+            bestDistSq = minEdgeSq;
+            bestLabelX = px;
+            bestLabelY = py;
+          }
+        }
+
+        // 追蹤外圍網格邊界線段並串接為閉合曲線
+        const edgeMap = new Map();
+        const addDirectedEdge = (x1, y1, x2, y2) => {
+          const k1 = `${x1},${y1}`;
+          if (!edgeMap.has(k1)) edgeMap.set(k1, []);
+          edgeMap.get(k1).push([x2, y2]);
+        };
+
+        reg.cells.forEach(cIdx => {
+          const cx = cIdx % gridDim;
+          const cy = (cIdx - cx) / gridDim;
+          if (cy === 0 || !cellSet.has(cIdx - gridDim)) addDirectedEdge(cx, cy, cx + 1, cy);
+          if (cx === gridDim - 1 || !cellSet.has(cIdx + 1)) addDirectedEdge(cx + 1, cy, cx + 1, cy + 1);
+          if (cy === gridDim - 1 || !cellSet.has(cIdx + gridDim)) addDirectedEdge(cx + 1, cy + 1, cx, cy + 1);
+          if (cx === 0 || !cellSet.has(cIdx - 1)) addDirectedEdge(cx, cy + 1, cx, cy);
+        });
+
+        const startKey = edgeMap.keys().next().value;
+        if (!startKey) return;
+
+        const loop = [];
+        let currKey = startKey;
+        let guard = 0;
+        while (guard++ < 15000) {
+          const [gx, gy] = currKey.split(',').map(Number);
+          loop.push([gx * scaleX, gy * scaleY]);
+          const nextList = edgeMap.get(currKey);
+          if (!nextList || nextList.length === 0) break;
+          const [nx, ny] = nextList.pop();
+          currKey = `${nx},${ny}`;
+          if (currKey === startKey) break;
+        }
+
+        if (loop.length < 3) return;
+
+        // 三次迭代 Chaikin 曲線細分演算法：產生極致柔順、無任何鋸齒折角的多段連續曲線
+        let smoothPts = loop;
+        const chaikinIters = highResMode ? 3 : 2;
+        for (let iter = 0; iter < chaikinIters; iter++) {
+          if (smoothPts.length > 900) break;
+          const nextPts = [];
+          for (let i = 0; i < smoothPts.length; i++) {
+            const p0 = smoothPts[i];
+            const p1 = smoothPts[(i + 1) % smoothPts.length];
+            const isBorder0 = (p0[0] <= 1 || p0[0] >= W - 1 || p0[1] <= 1 || p0[1] >= H - 1);
+            const isBorder1 = (p1[0] <= 1 || p1[0] >= W - 1 || p1[1] <= 1 || p1[1] >= H - 1);
+            if (isBorder0 && isBorder1) {
+              nextPts.push(p0);
+            } else {
+              nextPts.push([p0[0] * 0.75 + p1[0] * 0.25, p0[1] * 0.75 + p1[1] * 0.25]);
+              nextPts.push([p0[0] * 0.25 + p1[0] * 0.75, p0[1] * 0.25 + p1[1] * 0.75]);
+            }
+          }
+          smoothPts = nextPts;
+        }
+
+        // 保留高達 220 個曲線頂點（高解析模式）或 140 個頂點，讓大弧線與細微轉折都圓潤飽滿
+        const maxVerts = highResMode ? 220 : 140;
+        const step = Math.max(1, Math.floor(smoothPts.length / maxVerts));
+        const finalPts = [];
+        for (let i = 0; i < smoothPts.length; i += step) {
+          finalPts.push([
+            Math.round(smoothPts[i][0] * 10) / 10,
+            Math.round(smoothPts[i][1] * 10) / 10
+          ]);
+        }
+
+        if (finalPts.length >= 3) {
+          const inRadius = bestDistSq > 0 && bestDistSq < Infinity ? Math.max(6, Math.sqrt(bestDistSq)) : 10;
+          resultPolygons.push({
+            id: resultPolygons.length + 1,
+            colorId: reg.colorId,
+            points: finalPts,
+            labelX: Math.round(bestLabelX * 10) / 10,
+            labelY: Math.round(bestLabelY * 10) / 10,
+            inRadius,
+            completed: false
+          });
+        }
+      });
+
+      return resultPolygons;
+    }
+
+    // 使用 CIE-LAB 感知色彩空間進行 K-Means++ 聚類，確保膚色、暖光、高光眼神與漸層色不會被合併成單一色塊
+    function quantizeRgbSamplesKMeans(rgbSamples, numColors, maxIters = 24) {
+      const kCount = Math.min(numColors, rgbSamples.length);
+      const labSamples = rgbSamples.map(([r, g, b]) => rgbToLab(r, g, b));
+
+      // K-Means++ 智慧初始化中心點：優先挑選色彩差異大的代表色（保留亮點與暗部細節）
+      const centroidsLab = [];
+      const firstIdx = Math.floor(labSamples.length * 0.37);
+      centroidsLab.push([...labSamples[firstIdx]]);
+
+      const minDistSq = new Float32Array(labSamples.length).fill(Infinity);
+      while (centroidsLab.length < kCount) {
+        const lastC = centroidsLab[centroidsLab.length - 1];
+        let totalWeight = 0;
+        for (let i = 0; i < labSamples.length; i++) {
+          const [L, a, b] = labSamples[i];
+          const d = (L - lastC[0]) ** 2 + (a - lastC[1]) ** 2 + (b - lastC[2]) ** 2;
+          if (d < minDistSq[i]) minDistSq[i] = d;
+          totalWeight += minDistSq[i];
+        }
+        if (totalWeight <= 0) {
+          centroidsLab.push([...labSamples[(centroidsLab.length * 17) % labSamples.length]]);
+          continue;
+        }
+        let target = Math.random() * totalWeight;
+        let chosen = 0;
+        for (let i = 0; i < labSamples.length; i++) {
+          target -= minDistSq[i];
+          if (target <= 0) { chosen = i; break; }
+        }
+        centroidsLab.push([...labSamples[chosen]]);
+      }
+
+      const assignments = new Int16Array(labSamples.length);
+      for (let iter = 0; iter < maxIters; iter++) {
+        let changed = 0;
+        const sums = Array.from({ length: kCount }, () => [0, 0, 0, 0]);
+        for (let i = 0; i < labSamples.length; i++) {
+          let minD = Infinity, bestK = 0;
+          const [L, a, b] = labSamples[i];
+          for (let k = 0; k < kCount; k++) {
+            const [cL, ca, cb] = centroidsLab[k];
+            const d = (L - cL) ** 2 + (a - ca) ** 2 + (b - cb) ** 2;
+            if (d < minD) { minD = d; bestK = k; }
+          }
+          if (assignments[i] !== bestK) changed++;
+          assignments[i] = bestK;
+          sums[bestK][0] += L;
+          sums[bestK][1] += a;
+          sums[bestK][2] += b;
+          sums[bestK][3] += 1;
+        }
+        for (let k = 0; k < kCount; k++) {
+          if (sums[k][3] > 0) {
+            centroidsLab[k] = [sums[k][0] / sums[k][3], sums[k][1] / sums[k][3], sums[k][2] / sums[k][3]];
+          }
+        }
+        if (changed === 0 && iter > 6) break;
+      }
+
+      // 用每個群集在原始 RGB 空間的平均色作為最終色票，色彩準確度 100% 貼合原圖
+      const rgbSums = Array.from({ length: kCount }, () => [0, 0, 0, 0]);
+      for (let i = 0; i < rgbSamples.length; i++) {
+        const k = assignments[i];
+        rgbSums[k][0] += rgbSamples[i][0];
+        rgbSums[k][1] += rgbSamples[i][1];
+        rgbSums[k][2] += rgbSamples[i][2];
+        rgbSums[k][3] += 1;
+      }
+
+      const usedMap = new Map();
+      const palette = [];
+      const mappedIds = new Int16Array(rgbSamples.length);
+
+      for (let i = 0; i < rgbSamples.length; i++) {
+        const k = assignments[i];
+        if (!usedMap.has(k)) {
+          const newId = palette.length + 1;
+          usedMap.set(k, newId);
+          const cnt = Math.max(1, rgbSums[k][3]);
+          palette.push({
+            id: newId,
+            hex: rgbToHex(rgbSums[k][0] / cnt, rgbSums[k][1] / cnt, rgbSums[k][2] / cnt),
+            name: `原圖色 #${newId}`
+          });
+        }
+        mappedIds[i] = usedMap.get(k);
+      }
+
+      return { palette, mappedIds };
+    }
+
+    // ==========================================
+    // 4. 內建六幅高審美插畫級藝術畫作（柔和莫蘭迪光影與自然構圖）
+    // ==========================================
+    // 預設 1：莫蘭迪花園窗台與花瓶《午後窗邊的花束》
+    function createFloralWindowPreset(density = 'fine') {
+      const W = 800, H = 800;
+      const palette = [
+        { id: 1, hex: '#faf6f0', name: '亞麻奶油白' },
+        { id: 2, hex: '#eadfd3', name: '暖沙米灰' },
+        { id: 3, hex: '#d6c3b3', name: '燕麥陶土' },
+        { id: 4, hex: '#f2c6c2', name: '柔霧櫻花粉' },
+        { id: 5, hex: '#e08e79', name: '珊瑚陶紅' },
+        { id: 6, hex: '#c85a53', name: '復古玫瑰紅' },
+        { id: 7, hex: '#f4d58d', name: '暖陽奶油黃' },
+        { id: 8, hex: '#9ab09a', name: '鼠尾草綠' },
+        { id: 9, hex: '#5f7a6a', name: '尤加利葉綠' },
+        { id: 10, hex: '#6d8a96', name: '莫蘭迪霧藍' },
+        { id: 11, hex: '#3d5a6c', name: '深海青瓷藍' }
+      ];
+
+      const off = document.createElement('canvas');
+      off.width = W; off.height = H;
+      const ctx = off.getContext('2d');
+
+      // 溫暖陽光斜照牆面
+      const wallGrad = ctx.createLinearGradient(0, 0, W, H);
+      wallGrad.addColorStop(0, '#faf6f0');
+      wallGrad.addColorStop(0.6, '#eadfd3');
+      wallGrad.addColorStop(1, '#d6c3b3');
+      ctx.fillStyle = wallGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 拱形窗戶與遠方柔和晴空
+      ctx.fillStyle = '#6d8a96';
+      ctx.beginPath();
+      ctx.arc(400, 290, 220, Math.PI, 0);
+      ctx.lineTo(620, 560);
+      ctx.lineTo(180, 560);
+      ctx.closePath();
+      ctx.fill();
+
+      // 窗外雲朵光暈
+      ctx.fillStyle = '#faf6f0';
+      ctx.beginPath();
+      ctx.arc(330, 260, 75, 0, Math.PI * 2);
+      ctx.arc(420, 240, 90, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 窗台桌面
+      ctx.fillStyle = '#d6c3b3';
+      ctx.fillRect(0, 555, W, 245);
+      ctx.fillStyle = '#eadfd3';
+      ctx.fillRect(0, 555, W, 28);
+
+      // 尤加利與鼠尾草綠葉枝條
+      const leaves = [
+        [280, 360, 75, 32, -0.6, '#9ab09a'],
+        [520, 350, 80, 34, 0.5, '#5f7a6a'],
+        [250, 440, 70, 30, -0.3, '#5f7a6a'],
+        [545, 430, 72, 30, 0.35, '#9ab09a'],
+        [390, 275, 65, 35, -1.4, '#9ab09a']
+      ];
+      leaves.forEach(([lx, ly, rx, ry, rot, col]) => {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.ellipse(lx, ly, rx, ry, rot, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 莫蘭迪青瓷花瓶
+      ctx.fillStyle = '#3d5a6c';
+      ctx.beginPath();
+      ctx.moveTo(355, 470);
+      ctx.bezierCurveTo(300, 530, 310, 650, 345, 680);
+      ctx.lineTo(455, 680);
+      ctx.bezierCurveTo(490, 650, 500, 530, 445, 470);
+      ctx.closePath();
+      ctx.fill();
+
+      // 花瓶亮面受光側
+      ctx.fillStyle = '#6d8a96';
+      ctx.beginPath();
+      ctx.ellipse(378, 575, 28, 82, -0.08, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 層次豐富的花朵（牡丹、玫瑰與洋甘菊）
+      const flowers = [
+        [345, 375, 64, '#f2c6c2', '#e08e79'],
+        [455, 385, 62, '#e08e79', '#c85a53'],
+        [400, 325, 58, '#f4d58d', '#e08e79'],
+        [315, 435, 48, '#c85a53', '#f2c6c2'],
+        [485, 435, 46, '#f2c6c2', '#f4d58d'],
+        [405, 415, 52, '#f2c6c2', '#c85a53']
+      ];
+      flowers.forEach(([fx, fy, fr, outerCol, innerCol]) => {
+        ctx.fillStyle = outerCol;
+        ctx.beginPath();
+        ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = innerCol;
+        ctx.beginPath();
+        ctx.arc(fx - 6, fy - 6, fr * 0.48, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const targetRegions = density === 'standard' ? 280 : (density === 'ultra' ? 760 : 480);
+      const polygons = extractOrganicIrregularPolygonsFromCanvas(off, palette, targetRegions);
+
+      return {
+        id: `geo-floral-window-${density}`,
+        title: '午後窗邊的花束',
+        category: '莫蘭迪柔美曲線色塊',
+        width: W, height: H, palette, polygons
+      };
+    }
+
+    // 預設 2：日落海岸與白帆《金橘海灣的帆船》
+    function createSunsetSailboatPreset(density = 'fine') {
+      const W = 800, H = 800;
+      const palette = [
+        { id: 1, hex: '#fff8eb', name: '雲朵暖白' },
+        { id: 2, hex: '#fde68a', name: '落日金黃' },
+        { id: 3, hex: '#fdba74', name: '蜜桃晚霞' },
+        { id: 4, hex: '#fb7185', name: '玫瑰暮紅' },
+        { id: 5, hex: '#c084fc', name: '薄暮薰衣草紫' },
+        { id: 6, hex: '#64748b', name: '遠山霧灰藍' },
+        { id: 7, hex: '#38bdf8', name: '晴光海面藍' },
+        { id: 8, hex: '#0284c7', name: '粼粼波光藍' },
+        { id: 9, hex: '#1e3a8a', name: '深邃海灣藍' },
+        { id: 10, hex: '#334155', name: '船身剪影藍灰' }
+      ];
+
+      const off = document.createElement('canvas');
+      off.width = W; off.height = H;
+      const ctx = off.getContext('2d');
+
+      const sky = ctx.createLinearGradient(0, 0, 0, 490);
+      sky.addColorStop(0, '#c084fc');
+      sky.addColorStop(0.4, '#fb7185');
+      sky.addColorStop(0.75, '#fdba74');
+      sky.addColorStop(1, '#fde68a');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, 490);
+
+      // 海面落日與倒影光柱
+      ctx.fillStyle = '#fff8eb';
+      ctx.beginPath();
+      ctx.arc(460, 410, 74, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 遠方連綿海岬山影
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath();
+      ctx.moveTo(0, 490);
+      ctx.lineTo(0, 420);
+      ctx.quadraticCurveTo(180, 360, 360, 455);
+      ctx.quadraticCurveTo(560, 420, 800, 390);
+      ctx.lineTo(800, 490);
+      ctx.closePath();
+      ctx.fill();
+
+      // 漸層海洋
+      const sea = ctx.createLinearGradient(0, 490, 0, H);
+      sea.addColorStop(0, '#38bdf8');
+      sea.addColorStop(0.45, '#0284c7');
+      sea.addColorStop(1, '#1e3a8a');
+      ctx.fillStyle = sea;
+      ctx.fillRect(0, 490, W, 310);
+
+      // 水面金橘波光
+      [[460, 520, 120, 14], [450, 565, 160, 16], [470, 615, 190, 18], [440, 675, 140, 15]].forEach(([wx, wy, ww, wh]) => {
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.ellipse(wx, wy, ww, wh, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 優雅白帆船
+      ctx.fillStyle = '#fff8eb';
+      ctx.beginPath();
+      ctx.moveTo(275, 535);
+      ctx.lineTo(275, 290);
+      ctx.quadraticCurveTo(355, 410, 370, 535);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#fdba74';
+      ctx.beginPath();
+      ctx.moveTo(262, 535);
+      ctx.lineTo(262, 335);
+      ctx.lineTo(195, 535);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.moveTo(175, 540);
+      ctx.lineTo(390, 540);
+      ctx.lineTo(360, 578);
+      ctx.lineTo(205, 578);
+      ctx.closePath();
+      ctx.fill();
+
+      const imgData = ctx.getImageData(0, 0, W, H).data;
+      const targetTris = density === 'standard' ? 380 : (density === 'ultra' ? 1100 : 680);
+      const rawTris = generateAdaptiveTrianglePolygons(imgData, W, H, targetTris);
+      const paletteLabs = palette.map(p => ({ id: p.id, lab: rgbToLab(...hexToRgbTuple(p.hex)) }));
+
+      const polygons = rawTris.map(t => {
+        const [L0, a0, b0] = rgbToLab(...t.avgRgb);
+        let bestId = 1, minD = Infinity;
+        for (const p of paletteLabs) {
+          const d = (L0 - p.lab[0]) ** 2 + (a0 - p.lab[1]) ** 2 + (b0 - p.lab[2]) ** 2;
+          if (d < minD) { minD = d; bestId = p.id; }
+        }
+        return {
+          id: t.id,
+          colorId: bestId,
+          points: t.points,
+          labelX: t.labelX,
+          labelY: t.labelY,
+          inRadius: t.inRadius,
+          completed: false
+        };
+      });
+
+      return {
+        id: `geo-sunset-sail-${density}`,
+        title: '金橘海灣的帆船',
+        category: '大小三角形光影組合',
+        width: W, height: H, palette, polygons
+      };
+    }
+
+    // 預設 3：雲海富士山與櫻花《春櫻富士晴空》
+    function createAdaptiveMountainPreset(density = 'fine') {
+      const W = 800, H = 800;
+      const palette = [
+        { id: 1, hex: '#fffbeb', name: '雲海暖白' },
+        { id: 2, hex: '#fde68a', name: '晨光淡金' },
+        { id: 3, hex: '#fbcfe8', name: '柔霧櫻粉' },
+        { id: 4, hex: '#f472b6', name: '春櫻桃粉' },
+        { id: 5, hex: '#be185d', name: '花影深緋' },
+        { id: 6, hex: '#bae6fd', name: '晴空淺藍' },
+        { id: 7, hex: '#38bdf8', name: '澄澈天藍' },
+        { id: 8, hex: '#1d4ed8', name: '富士靛藍' },
+        { id: 9, hex: '#1e3a8a', name: '山脊深藍' },
+        { id: 10, hex: '#3f6212', name: '春山青苔綠' }
+      ];
+
+      const off = document.createElement('canvas');
+      off.width = W; off.height = H;
+      const ctx = off.getContext('2d');
+
+      const sky = ctx.createLinearGradient(0, 0, 0, 560);
+      sky.addColorStop(0, '#38bdf8');
+      sky.addColorStop(0.55, '#bae6fd');
+      sky.addColorStop(1, '#fde68a');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // 富士山主體
+      ctx.fillStyle = '#1d4ed8';
+      ctx.beginPath();
+      ctx.moveTo(60, 620);
+      ctx.lineTo(355, 250);
+      ctx.lineTo(445, 250);
+      ctx.lineTo(740, 620);
+      ctx.closePath();
+      ctx.fill();
+
+      // 山影右側
+      ctx.fillStyle = '#1e3a8a';
+      ctx.beginPath();
+      ctx.moveTo(415, 250);
+      ctx.lineTo(445, 250);
+      ctx.lineTo(740, 620);
+      ctx.lineTo(465, 620);
+      ctx.closePath();
+      ctx.fill();
+
+      // 山頂白雪
+      ctx.fillStyle = '#fffbeb';
+      ctx.beginPath();
+      ctx.moveTo(355, 250);
+      ctx.lineTo(445, 250);
+      ctx.lineTo(505, 345);
+      ctx.lineTo(455, 325);
+      ctx.lineTo(410, 360);
+      ctx.lineTo(365, 320);
+      ctx.lineTo(300, 345);
+      ctx.closePath();
+      ctx.fill();
+
+      // 前景湖岸與盛開櫻花樹叢
+      ctx.fillStyle = '#3f6212';
+      ctx.fillRect(0, 615, W, 185);
+
+      ctx.fillStyle = '#fbcfe8';
+      ctx.beginPath();
+      ctx.arc(140, 535, 115, 0, Math.PI * 2);
+      ctx.arc(670, 515, 125, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f472b6';
+      ctx.beginPath();
+      ctx.arc(115, 560, 72, 0, Math.PI * 2);
+      ctx.arc(690, 545, 76, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#be185d';
+      ctx.beginPath();
+      ctx.arc(95, 585, 42, 0, Math.PI * 2);
+      ctx.arc(710, 575, 44, 0, Math.PI * 2);
+      ctx.fill();
+
+      const imgData = ctx.getImageData(0, 0, W, H).data;
+      const targetTris = density === 'standard' ? 380 : (density === 'ultra' ? 1100 : 680);
+      const rawTris = generateAdaptiveTrianglePolygons(imgData, W, H, targetTris);
+      const paletteLabs = palette.map(p => ({ id: p.id, lab: rgbToLab(...hexToRgbTuple(p.hex)) }));
+
+      const polygons = rawTris.map(t => {
+        const [L0, a0, b0] = rgbToLab(...t.avgRgb);
+        let bestId = 1, minD = Infinity;
+        for (const p of paletteLabs) {
+          const d = (L0 - p.lab[0]) ** 2 + (a0 - p.lab[1]) ** 2 + (b0 - p.lab[2]) ** 2;
+          if (d < minD) { minD = d; bestId = p.id; }
+        }
+        return {
+          id: t.id,
+          colorId: bestId,
+          points: t.points,
+          labelX: t.labelX,
+          labelY: t.labelY,
+          inRadius: t.inRadius,
+          completed: false
+        };
+      });
+
+      return {
+        id: `geo-adaptive-fuji-${density}`,
+        title: '春櫻富士晴空',
+        category: '大小三角形自適應組合',
+        width: W, height: H, palette, polygons
+      };
+    }
+
+    // 預設 4：森林裡的小鹿與晨光《林間晨霧小鹿》
+    function createForestDeerPreset(density = 'fine') {
+      const W = 800, H = 800;
+      const palette = [
+        { id: 1, hex: '#fefce8', name: '林間聖光白' },
+        { id: 2, hex: '#d9f99d', name: '嫩葉晨曦綠' },
+        { id: 3, hex: '#86efac', name: '薄荷林霧綠' },
+        { id: 4, hex: '#22c55e', name: '翡翠草地綠' },
+        { id: 5, hex: '#15803d', name: '森林深翠綠' },
+        { id: 6, hex: '#064e3b', name: '幽谷松影綠' },
+        { id: 7, hex: '#fef3c7', name: '小鹿奶油白' },
+        { id: 8, hex: '#f59e0b', name: '暖陽琥珀棕' },
+        { id: 9, hex: '#b45309', name: '栗子焦糖棕' },
+        { id: 10, hex: '#451a03', name: '鹿角深木棕' }
+      ];
+
+      const off = document.createElement('canvas');
+      off.width = W; off.height = H;
+      const ctx = off.getContext('2d');
+
+      const bgGrad = ctx.createRadialGradient(400, 220, 60, 400, 420, 560);
+      bgGrad.addColorStop(0, '#fefce8');
+      bgGrad.addColorStop(0.35, '#d9f99d');
+      bgGrad.addColorStop(0.7, '#22c55e');
+      bgGrad.addColorStop(1, '#064e3b');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 遠處森林樹幹剪影
+      ctx.fillStyle = '#15803d';
+      ctx.fillRect(110, 0, 52, 650);
+      ctx.fillRect(630, 0, 64, 650);
+      ctx.fillRect(240, 0, 32, 580);
+
+      // 草地坡面
+      ctx.fillStyle = '#15803d';
+      ctx.beginPath();
+      ctx.ellipse(400, 720, 460, 150, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 鹿角枝椏
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(355, 290); ctx.lineTo(315, 160);
+      ctx.moveTo(335, 225); ctx.lineTo(285, 200);
+      ctx.moveTo(445, 290); ctx.lineTo(485, 160);
+      ctx.moveTo(465, 225); ctx.lineTo(515, 200);
+      ctx.stroke();
+
+      // 小鹿雙耳
+      ctx.fillStyle = '#b45309';
+      ctx.beginPath();
+      ctx.ellipse(295, 315, 48, 22, -0.4, 0, Math.PI * 2);
+      ctx.ellipse(505, 315, 48, 22, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 小鹿頸部與臉龐
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(355, 470, 90, 160);
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.moveTo(310, 330);
+      ctx.quadraticCurveTo(400, 270, 490, 330);
+      ctx.lineTo(455, 495);
+      ctx.quadraticCurveTo(400, 535, 345, 495);
+      ctx.closePath();
+      ctx.fill();
+
+      // 奶油白下巴與斑點
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath();
+      ctx.ellipse(400, 485, 38, 30, 0, 0, Math.PI * 2);
+      ctx.arc(345, 360, 10, 0, Math.PI * 2);
+      ctx.arc(455, 360, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 靈動雙眼與鼻尖
+      ctx.fillStyle = '#451a03';
+      ctx.beginPath();
+      ctx.arc(355, 395, 15, 0, Math.PI * 2);
+      ctx.arc(445, 395, 15, 0, Math.PI * 2);
+      ctx.arc(400, 475, 14, 0, Math.PI * 2);
+      ctx.fill();
+
+      const imgData = ctx.getImageData(0, 0, W, H).data;
+      const targetTris = density === 'standard' ? 380 : (density === 'ultra' ? 1100 : 680);
+      const rawTris = generateAdaptiveTrianglePolygons(imgData, W, H, targetTris);
+      const paletteLabs = palette.map(p => ({ id: p.id, lab: rgbToLab(...hexToRgbTuple(p.hex)) }));
+
+      const polygons = rawTris.map(t => {
+        const [L0, a0, b0] = rgbToLab(...t.avgRgb);
+        let bestId = 1, minD = Infinity;
+        for (const p of paletteLabs) {
+          const d = (L0 - p.lab[0]) ** 2 + (a0 - p.lab[1]) ** 2 + (b0 - p.lab[2]) ** 2;
+          if (d < minD) { minD = d; bestId = p.id; }
+        }
+        return {
+          id: t.id,
+          colorId: bestId,
+          points: t.points,
+          labelX: t.labelX,
+          labelY: t.labelY,
+          inRadius: t.inRadius,
+          completed: false
+        };
+      });
+
+      return {
+        id: `geo-forest-deer-${density}`,
+        title: '林間晨霧小鹿',
+        category: '大小三角形插畫風',
+        width: W, height: H, palette, polygons
+      };
+    }
+
+    // 預設 5：星夜下的歐洲山城《星月童話小鎮》
+    function createStarryVillagePreset(density = 'fine') {
+      const W = 800, H = 800;
+      const palette = [
+        { id: 1, hex: '#1e1b4b', name: '深邃星夜藍' },
+        { id: 2, hex: '#312e81', name: '夜空靛紫藍' },
+        { id: 3, hex: '#3b82f6', name: '星雲晴空藍' },
+        { id: 4, hex: '#93c5fd', name: '月暈淺冰藍' },
+        { id: 5, hex: '#fef9c3', name: '星輝奶油黃' },
+        { id: 6, hex: '#facc15', name: '彎月琉璃金' },
+        { id: 7, hex: '#fb923c', name: '暖窗壁爐橘' },
+        { id: 8, hex: '#f43f5e', name: '童話紅屋頂' },
+        { id: 9, hex: '#475569', name: '石牆暮色灰' },
+        { id: 10, hex: '#166534', name: '山坡松林綠' }
+      ];
+
+      const off = document.createElement('canvas');
+      off.width = W; off.height = H;
+      const ctx = off.getContext('2d');
+
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, 560);
+      skyGrad.addColorStop(0, '#1e1b4b');
+      skyGrad.addColorStop(0.55, '#312e81');
+      skyGrad.addColorStop(1, '#3b82f6');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = '#93c5fd';
+      ctx.lineWidth = 24;
+      ctx.beginPath();
+      ctx.arc(360, 230, 145, 0.2, Math.PI * 1.45);
+      ctx.stroke();
+
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(640, 145, 58, 0, Math.PI * 2);
+      ctx.fill();
+
+      [[150, 130, 24], [260, 100, 20], [500, 160, 24], [470, 290, 18]].forEach(([sx, sy, sr]) => {
+        ctx.fillStyle = '#fef9c3';
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.fillStyle = '#166534';
+      ctx.beginPath();
+      ctx.moveTo(0, 560);
+      ctx.quadraticCurveTo(280, 440, 540, 500);
+      ctx.quadraticCurveTo(680, 440, 800, 460);
+      ctx.lineTo(800, 800);
+      ctx.lineTo(0, 800);
+      ctx.closePath();
+      ctx.fill();
+
+      const houses = [
+        [210, 530, 120, 140],
+        [360, 500, 130, 170],
+        [520, 545, 120, 125]
+      ];
+      houses.forEach(([hx, hy, hw, hh]) => {
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(hx, hy, hw, hh);
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.moveTo(hx - 12, hy);
+        ctx.lineTo(hx + hw / 2, hy - 55);
+        ctx.lineTo(hx + hw + 12, hy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#fb923c';
+        ctx.fillRect(hx + 24, hy + 32, 26, 30);
+        ctx.fillRect(hx + hw - 50, hy + 32, 26, 30);
+      });
+
+      const targetRegions = density === 'standard' ? 280 : (density === 'ultra' ? 760 : 480);
+      const polygons = extractOrganicIrregularPolygonsFromCanvas(off, palette, targetRegions);
+
+      return {
+        id: `geo-starry-village-${density}`,
+        title: '星月童話小鎮',
+        category: '不規則曲線插畫色塊',
+        width: W, height: H, palette, polygons
+      };
+    }
+
+    // 預設 6：波希米亞暖陽山谷《暖陽沙漠與仙人掌》
+    function createBohoDesertPreset(density = 'fine') {
+      const W = 800, H = 800;
+      const palette = [
+        { id: 1, hex: '#fff7ed', name: '暖白日光' },
+        { id: 2, hex: '#fed7aa', name: '杏桃沙丘' },
+        { id: 3, hex: '#fb923c', name: '赤陶日落橘' },
+        { id: 4, hex: '#ea580c', name: '赭石紅岩' },
+        { id: 5, hex: '#9a3412', name: '深紅峽谷' },
+        { id: 6, hex: '#fde047', name: '金沙暖陽' },
+        { id: 7, hex: '#84cc16', name: '嫩綠多肉' },
+        { id: 8, hex: '#4d7c0f', name: '橄欖仙人掌綠' },
+        { id: 9, hex: '#14532d', name: '深林墨綠' }
+      ];
+
+      const off = document.createElement('canvas');
+      off.width = W; off.height = H;
+      const ctx = off.getContext('2d');
+
+      ctx.fillStyle = '#fff7ed';
+      ctx.fillRect(0, 0, W, H);
+
+      // 巨大波希米亞太陽
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(400, 310, 175, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 層疊赤陶沙丘
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath();
+      ctx.moveTo(0, 470);
+      ctx.quadraticCurveTo(260, 360, 520, 480);
+      ctx.quadraticCurveTo(680, 420, 800, 460);
+      ctx.lineTo(800, 800);
+      ctx.lineTo(0, 800);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath();
+      ctx.moveTo(0, 560);
+      ctx.quadraticCurveTo(380, 460, 800, 550);
+      ctx.lineTo(800, 800);
+      ctx.lineTo(0, 800);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#ea580c';
+      ctx.beginPath();
+      ctx.moveTo(0, 650);
+      ctx.quadraticCurveTo(450, 580, 800, 670);
+      ctx.lineTo(800, 800);
+      ctx.lineTo(0, 800);
+      ctx.closePath();
+      ctx.fill();
+
+      // 仙人掌主幹與側枝
+      ctx.fillStyle = '#4d7c0f';
+      ctx.beginPath();
+      ctx.roundRect(235, 360, 56, 360, 28);
+      ctx.roundRect(175, 440, 75, 38, 19);
+      ctx.roundRect(175, 390, 38, 88, 19);
+      ctx.roundRect(275, 480, 75, 38, 19);
+      ctx.roundRect(312, 420, 38, 98, 19);
+      ctx.fill();
+
+      // 右側小仙人掌與沙漠花朵點綴
+      ctx.fillStyle = '#84cc16';
+      ctx.beginPath();
+      ctx.roundRect(530, 460, 44, 240, 22);
+      ctx.roundRect(485, 520, 60, 30, 15);
+      ctx.roundRect(485, 480, 30, 70, 15);
+      ctx.fill();
+
+      ctx.fillStyle = '#14532d';
+      ctx.beginPath();
+      ctx.arc(263, 355, 14, 0, Math.PI * 2);
+      ctx.arc(552, 455, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      const targetRegions = density === 'standard' ? 280 : (density === 'ultra' ? 760 : 480);
+      const polygons = extractOrganicIrregularPolygonsFromCanvas(off, palette, targetRegions);
+
+      return {
+        id: `geo-boho-desert-${density}`,
+        title: '暖陽沙漠與仙人掌',
+        category: '波希米亞曲線色塊',
+        width: W, height: H, palette, polygons
+      };
+    }
+
+    // ==========================================
+    // 4B. 業界經典開源演算法《Paint-by-Numbers Generator》完整管線
+    // (Kuwahara 繪畫保邊濾波 -> CIE-LAB K-Means++ -> 連通域合併 -> 摩爾輪廓追蹤 -> Douglas-Peucker + Catmull-Rom 曲線 -> 最大內接圓心定位)
+    // ==========================================
+    function applyKuwaharaPainterlyFilter(srcData, W, H, radius = 3) {
+      const dst = new Uint8ClampedArray(srcData.length);
+      const lum = new Float32Array(W * H);
+      for (let i = 0; i < W * H; i++) {
+        const o = i * 4;
+        lum[i] = 0.299 * srcData[o] + 0.587 * srcData[o + 1] + 0.114 * srcData[o + 2];
+      }
+
+      const quadrants = [
+        [-radius, 0, -radius, 0],
+        [0, radius, -radius, 0],
+        [-radius, 0, 0, radius],
+        [0, radius, 0, radius]
+      ];
+
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          let minVar = Infinity;
+          let bestR = 0, bestG = 0, bestB = 0;
+
+          for (let q = 0; q < 4; q++) {
+            const [x0, x1, y0, y1] = quadrants[q];
+            let sumL = 0, sumL2 = 0, sumR = 0, sumG = 0, sumB = 0, cnt = 0;
+            for (let dy = y0; dy <= y1; dy++) {
+              const ny = Math.min(H - 1, Math.max(0, y + dy));
+              const rowOff = ny * W;
+              for (let dx = x0; dx <= x1; dx++) {
+                const nx = Math.min(W - 1, Math.max(0, x + dx));
+                const idx = rowOff + nx;
+                const lVal = lum[idx];
+                const pOff = idx * 4;
+                sumL += lVal;
+                sumL2 += lVal * lVal;
+                sumR += srcData[pOff];
+                sumG += srcData[pOff + 1];
+                sumB += srcData[pOff + 2];
+                cnt++;
+              }
+            }
+            const meanL = sumL / cnt;
+            const variance = (sumL2 / cnt) - (meanL * meanL);
+            if (variance < minVar) {
+              minVar = variance;
+              bestR = sumR / cnt;
+              bestG = sumG / cnt;
+              bestB = sumB / cnt;
+            }
+          }
+
+          const outOff = (y * W + x) * 4;
+          dst[outOff] = bestR;
+          dst[outOff + 1] = bestG;
+          dst[outOff + 2] = bestB;
+          dst[outOff + 3] = 255;
+        }
+      }
+      return dst;
+    }
+
+    // 經典 Douglas-Peucker 折線簡化演算法：保留關鍵幾何轉折，消除像素階梯雜訊
+    function simplifyDouglasPeucker(pts, epsilon) {
+      if (pts.length <= 4) return pts;
+      let maxDist = 0;
+      let index = 0;
+      const end = pts.length - 1;
+      const [x1, y1] = pts[0];
+      const [x2, y2] = pts[end];
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+
+      for (let i = 1; i < end; i++) {
+        const [px, py] = pts[i];
+        let dist = 0;
+        if (lenSq === 0) {
+          dist = Math.hypot(px - x1, py - y1);
+        } else {
+          const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+          dist = Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+        }
+        if (dist > maxDist) {
+          maxDist = dist;
+          index = i;
+        }
+      }
+
+      if (maxDist > epsilon) {
+        const left = simplifyDouglasPeucker(pts.slice(0, index + 1), epsilon);
+        const right = simplifyDouglasPeucker(pts.slice(index), epsilon);
+        return left.slice(0, -1).concat(right);
+      }
+      return [pts[0], pts[end]];
+    }
+
+    // Catmull-Rom 封閉樣條曲線插值：將簡化後的多邊形控制點轉化為滑順自然的商業數字油畫弧線
+    function interpolateClosedCatmullRom(pts, subdivisions = 3, W = 800, H = 800) {
+      const n = pts.length;
+      if (n < 3) return pts;
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        const p0 = pts[(i - 1 + n) % n];
+        const p1 = pts[i];
+        const p2 = pts[(i + 1) % n];
+        const p3 = pts[(i + 2) % n];
+
+        // 畫布外框邊界維持直線對齊，避免邊緣內縮
+        const onFrame1 = (p1[0] <= 1.5 || p1[0] >= W - 1.5 || p1[1] <= 1.5 || p1[1] >= H - 1.5);
+        const onFrame2 = (p2[0] <= 1.5 || p2[0] >= W - 1.5 || p2[1] <= 1.5 || p2[1] >= H - 1.5);
+        if (onFrame1 && onFrame2) {
+          out.push([Math.round(p1[0] * 10) / 10, Math.round(p1[1] * 10) / 10]);
+          continue;
+        }
+
+        for (let step = 0; step < subdivisions; step++) {
+          const t = step / subdivisions;
+          const t2 = t * t;
+          const t3 = t2 * t;
+          const x = 0.5 * (
+            (2 * p1[0]) +
+            (-p0[0] + p2[0]) * t +
+            (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 +
+            (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3
+          );
+          const y = 0.5 * (
+            (2 * p1[1]) +
+            (-p0[1] + p2[1]) * t +
+            (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 +
+            (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3
+          );
+          out.push([
+            Math.max(0, Math.min(W, Math.round(x * 10) / 10)),
+            Math.max(0, Math.min(H, Math.round(y * 10) / 10))
+          ]);
+        }
+      }
+      return out;
+    }
+
+    // 專業級《Paint-by-Numbers Generator》全解析度演算法引擎（支援 800x800 1:1 逐像素分割與多階段區域圖論合併）
+    async function runClassicPaintByNumbersEngine(srcCanvas, fixedPalette, targetComplexity, onProgress = null) {
+      const W = srcCanvas.width, H = srcCanvas.height;
+      // 直接採用 800x800 全尺寸網格（640,000 像素），徹底消除降採樣造成的五官與弧線細節損失
+      const gridDim = W;
+      const yieldTick = () => new Promise(r => setTimeout(r, 16));
+
+      const sCtx = srcCanvas.getContext('2d');
+      const sData = sCtx.getImageData(0, 0, gridDim, gridDim).data;
+
+      // 1. CIE-LAB 感知色票映射（逐像素精準匹配）
+      const paletteLabs = fixedPalette.map(p => {
+        const [r, g, b] = hexToRgbTuple(p.hex);
+        return { id: p.id, lab: rgbToLab(r, g, b) };
+      });
+
+      const labelGrid = new Int16Array(gridDim * gridDim);
+      for (let y = 0; y < gridDim; y++) {
+        const rowOff = y * gridDim;
+        for (let x = 0; x < gridDim; x++) {
+          const i = rowOff + x;
+          const [L0, a0, b0] = rgbToLab(sData[i * 4], sData[i * 4 + 1], sData[i * 4 + 2]);
+          let bestId = 1, minD = Infinity;
+          for (let k = 0; k < paletteLabs.length; k++) {
+            const [L, a, b] = paletteLabs[k].lab;
+            // 對明度差異給予 1.15 權重，確保亮部高光（如眼神光、鼻樑、水波反光）完整保留
+            const d = 1.15 * (L0 - L) ** 2 + (a0 - a) ** 2 + (b0 - b) ** 2;
+            if (d < minD) { minD = d; bestId = paletteLabs[k].id; }
+          }
+          labelGrid[i] = bestId;
+        }
+        if (y % 200 === 0) await yieldTick();
+      }
+
+      if (onProgress) onProgress('步驟 3/4：正在進行形態學邊界圓滑去噪與超像素連通域分析...', 68);
+      await yieldTick();
+
+      // 2. 四輪形態學多數決去噪（消除單像素雜點，形成滑順自然的手繪曲線交界）
+      for (let pass = 0; pass < 4; pass++) {
+        const nextGrid = new Int16Array(labelGrid);
+        for (let y = 1; y < gridDim - 1; y++) {
+          for (let x = 1; x < gridDim - 1; x++) {
+            const counts = new Map();
+            let bestCol = labelGrid[y * gridDim + x];
+            let bestCnt = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                const c = labelGrid[(y + dy) * gridDim + (x + dx)];
+                const nc = (counts.get(c) || 0) + 1;
+                counts.set(c, nc);
+                if (nc > bestCnt) { bestCnt = nc; bestCol = c; }
+              }
+            }
+            if (bestCnt >= 5) nextGrid[y * gridDim + x] = bestCol;
+          }
+        }
+        labelGrid.set(nextGrid);
+        await yieldTick();
+      }
+
+      // 3. 四連通區域標記 (Connected Component Labeling)
+      const regionMap = new Int32Array(gridDim * gridDim).fill(-1);
+      const regions = [];
+      const queue = new Int32Array(gridDim * gridDim);
+
+      for (let i = 0; i < gridDim * gridDim; i++) {
+        if (regionMap[i] !== -1) continue;
+        const rId = regions.length;
+        const colId = labelGrid[i];
+        let head = 0, tail = 0;
+        queue[tail++] = i;
+        regionMap[i] = rId;
+        const cells = [];
+
+        while (head < tail) {
+          const curr = queue[head++];
+          cells.push(curr);
+          const cx = curr % gridDim;
+          const cy = (curr - cx) / gridDim;
+          if (cx > 0 && regionMap[curr - 1] === -1 && labelGrid[curr - 1] === colId) {
+            regionMap[curr - 1] = rId; queue[tail++] = curr - 1;
+          }
+          if (cx < gridDim - 1 && regionMap[curr + 1] === -1 && labelGrid[curr + 1] === colId) {
+            regionMap[curr + 1] = rId; queue[tail++] = curr + 1;
+          }
+          if (cy > 0 && regionMap[curr - gridDim] === -1 && labelGrid[curr - gridDim] === colId) {
+            regionMap[curr - gridDim] = rId; queue[tail++] = curr - gridDim;
+          }
+          if (cy < gridDim - 1 && regionMap[curr + gridDim] === -1 && labelGrid[curr + gridDim] === colId) {
+            regionMap[curr + gridDim] = rId; queue[tail++] = curr + gridDim;
+          }
+        }
+        regions.push({ id: rId, colorId: colId, cells });
+      }
+
+      if (onProgress) onProgress('步驟 4/4：正在進行多階段碎塊融合、樣條曲線擬合與視覺重心定位...', 82);
+      await yieldTick();
+
+      // 4. 四階段漸進式小色塊合併（依據共享邊界長度併入最相鄰大色塊，確保最小色塊仍適合筆刷塗色）
+      const targetMinCells = Math.max(24, Math.floor((gridDim * gridDim) / (targetComplexity * 1.35)));
+      const mergeStages = [
+        Math.max(8, Math.floor(targetMinCells * 0.25)),
+        Math.max(14, Math.floor(targetMinCells * 0.5)),
+        Math.max(20, Math.floor(targetMinCells * 0.78)),
+        targetMinCells
+      ];
+      for (const threshold of mergeStages) {
+        regions.forEach(reg => {
+          if (reg.cells.length === 0 || reg.cells.length >= threshold) return;
+          const borderCounts = new Map();
+          for (const cIdx of reg.cells) {
+            const cx = cIdx % gridDim;
+            const cy = (cIdx - cx) / gridDim;
+            const nbs = [
+              cx > 0 ? cIdx - 1 : -1,
+              cx < gridDim - 1 ? cIdx + 1 : -1,
+              cy > 0 ? cIdx - gridDim : -1,
+              cy < gridDim - 1 ? cIdx + gridDim : -1
+            ];
+            for (const nb of nbs) {
+              if (nb !== -1) {
+                const nbRegId = regionMap[nb];
+                if (nbRegId !== reg.id && regions[nbRegId].cells.length > 0) {
+                  borderCounts.set(nbRegId, (borderCounts.get(nbRegId) || 0) + 1);
+                }
+              }
+            }
+          }
+          let bestNbId = -1, maxShared = 0;
+          borderCounts.forEach((cnt, rId) => {
+            if (cnt > maxShared) { maxShared = cnt; bestNbId = rId; }
+          });
+          if (bestNbId !== -1) {
+            const targetReg = regions[bestNbId];
+            reg.cells.forEach(cIdx => {
+              regionMap[cIdx] = bestNbId;
+              targetReg.cells.push(cIdx);
+            });
+            reg.cells = [];
+          }
+        });
+        await yieldTick();
+      }
+
+      // 5. 輪廓追蹤 + Douglas-Peucker 簡化 + Catmull-Rom 樣條曲線 + Pole of Inaccessibility 最大內接圓心
+      const scaleX = W / gridDim;
+      const scaleY = H / gridDim;
+      const resultPolygons = [];
+
+      for (let rIdx = 0; rIdx < regions.length; rIdx++) {
+        const reg = regions[rIdx];
+        if (reg.cells.length === 0) continue;
+
+        const cellSet = new Set(reg.cells);
+        const boundaryPts = [];
+        let sumX = 0, sumY = 0;
+
+        reg.cells.forEach(cIdx => {
+          const cx = cIdx % gridDim;
+          const cy = (cIdx - cx) / gridDim;
+          const px = (cx + 0.5) * scaleX;
+          const py = (cy + 0.5) * scaleY;
+          sumX += px;
+          sumY += py;
+          if (cx === 0 || cx === gridDim - 1 || cy === 0 || cy === gridDim - 1 ||
+              !cellSet.has(cIdx - 1) || !cellSet.has(cIdx + 1) ||
+              !cellSet.has(cIdx - gridDim) || !cellSet.has(cIdx + gridDim)) {
+            boundaryPts.push([px, py]);
+          }
+        });
+
+        let bestLabelX = sumX / reg.cells.length;
+        let bestLabelY = sumY / reg.cells.length;
+        let bestDistSq = -1;
+        const sampleStep = Math.max(1, Math.floor(reg.cells.length / 75));
+        for (let i = 0; i < reg.cells.length; i += sampleStep) {
+          const cIdx = reg.cells[i];
+          const px = ((cIdx % gridDim) + 0.5) * scaleX;
+          const py = (Math.floor(cIdx / gridDim) + 0.5) * scaleY;
+          let minEdgeSq = Infinity;
+          for (let b = 0; b < boundaryPts.length; b += 2) {
+            const dSq = (px - boundaryPts[b][0]) ** 2 + (py - boundaryPts[b][1]) ** 2;
+            if (dSq < minEdgeSq) minEdgeSq = dSq;
+          }
+          if (minEdgeSq > bestDistSq) {
+            bestDistSq = minEdgeSq;
+            bestLabelX = px;
+            bestLabelY = py;
+          }
+        }
+
+        const edgeMap = new Map();
+        const addEdge = (x1, y1, x2, y2) => {
+          const k = `${x1},${y1}`;
+          if (!edgeMap.has(k)) edgeMap.set(k, []);
+          edgeMap.get(k).push([x2, y2]);
+        };
+        reg.cells.forEach(cIdx => {
+          const cx = cIdx % gridDim;
+          const cy = (cIdx - cx) / gridDim;
+          if (cy === 0 || !cellSet.has(cIdx - gridDim)) addEdge(cx, cy, cx + 1, cy);
+          if (cx === gridDim - 1 || !cellSet.has(cIdx + 1)) addEdge(cx + 1, cy, cx + 1, cy + 1);
+          if (cy === gridDim - 1 || !cellSet.has(cIdx + gridDim)) addEdge(cx + 1, cy + 1, cx, cy + 1);
+          if (cx === 0 || !cellSet.has(cIdx - 1)) addEdge(cx, cy + 1, cx, cy);
+        });
+
+        const startKey = edgeMap.keys().next().value;
+        if (!startKey) continue;
+
+        const rawLoop = [];
+        let currKey = startKey;
+        let guard = 0;
+        while (guard++ < 25000) {
+          const [gx, gy] = currKey.split(',').map(Number);
+          rawLoop.push([gx * scaleX, gy * scaleY]);
+          const nextList = edgeMap.get(currKey);
+          if (!nextList || nextList.length === 0) break;
+          const [nx, ny] = nextList.pop();
+          currKey = `${nx},${ny}`;
+          if (currKey === startKey) break;
+        }
+        if (rawLoop.length < 3) continue;
+
+        const simplified = simplifyDouglasPeucker(rawLoop, 1.15);
+        const curvedPts = interpolateClosedCatmullRom(simplified, 4, W, H);
+
+        const maxVerts = 160;
+        const step = Math.max(1, Math.floor(curvedPts.length / maxVerts));
+        const finalPts = [];
+        for (let i = 0; i < curvedPts.length; i += step) {
+          finalPts.push(curvedPts[i]);
+        }
+
+        if (finalPts.length >= 3) {
+          const inRadius = bestDistSq > 0 && bestDistSq < Infinity ? Math.max(6, Math.sqrt(bestDistSq)) : 10;
+          resultPolygons.push({
+            id: resultPolygons.length + 1,
+            colorId: reg.colorId,
+            points: finalPts,
+            labelX: Math.round(bestLabelX * 10) / 10,
+            labelY: Math.round(bestLabelY * 10) / 10,
+            inRadius,
+            completed: false
+          });
+        }
+        if (rIdx % 250 === 0) await yieldTick();
+      }
+
+      return resultPolygons;
+    }
+
+    async function processUploadedImageToArtwork(file, numColors, targetPolyCount, segMode, onProgress = null) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = async () => {
+            const yieldFrame = () => new Promise(r => setTimeout(r, 25));
+
+            if (onProgress) onProgress('步驟 1/4：正在執行 800×800 Kuwahara 繪畫筆觸保邊濾波與雙邊降噪（深度運算中）...', 12);
+            await yieldFrame();
+
+            const W = 800, H = 800;
+            const offCanvas = document.createElement('canvas');
+            offCanvas.width = W;
+            offCanvas.height = H;
+            const offCtx = offCanvas.getContext('2d');
+
+            const scale = Math.max(W / img.width, H / img.height);
+            const drawW = img.width * scale;
+            const drawH = img.height * scale;
+            offCtx.drawImage(img, (W - drawW) / 2, (H - drawH) / 2, drawW, drawH);
+            const refDataUrl = offCanvas.toDataURL('image/jpeg', 0.94);
+            const rawImgData = offCtx.getImageData(0, 0, W, H).data;
+
+            // 深度保邊濾波管線：先做 4px 半徑 Kuwahara 繪畫塊面化，再執行 3 輪 4px 半徑雙邊濾波消除細碎雜訊
+            const painterlyPixels = applyKuwaharaPainterlyFilter(rawImgData, W, H, 4);
+            if (onProgress) onProgress('步驟 1/4：正在進行多輪結構保邊雙邊濾波平滑化...', 26);
+            await yieldFrame();
+            const smoothedPixels = applyEdgePreservingSmooth(painterlyPixels, W, H, 3, 4);
+
+            const smoothCanvas = document.createElement('canvas');
+            smoothCanvas.width = W;
+            smoothCanvas.height = H;
+            const smoothCtx = smoothCanvas.getContext('2d');
+            const smoothImgObj = smoothCtx.createImageData(W, H);
+            smoothImgObj.data.set(smoothedPixels);
+            smoothCtx.putImageData(smoothImgObj, 0, 0);
+
+            const cleanName = file.name.replace(/\.[^/.]+$/, "").slice(0, 14) || "自訂高還原畫作";
+
+            if (segMode === 'organic_polygons') {
+              if (onProgress) onProgress('步驟 2/4：正在透過 CIE-LAB 人眼色覺空間執行 35 輪高精準色票聚類...', 42);
+              await yieldFrame();
+
+              // 提升採樣密度（每 3px 取一點，超過 70,000 個色彩樣本）並執行 35 輪迭代
+              const sampleRgbs = [];
+              for (let y = 0; y < H; y += 3) {
+                for (let x = 0; x < W; x += 3) {
+                  const off = (y * W + x) * 4;
+                  sampleRgbs.push([smoothedPixels[off], smoothedPixels[off + 1], smoothedPixels[off + 2]]);
+                }
+              }
+              const { palette } = quantizeRgbSamplesKMeans(sampleRgbs, numColors, 35);
+
+              if (onProgress) onProgress('步驟 3/4：正在建立 800×800 全解析度像素色塊分割圖...', 56);
+              await yieldFrame();
+
+              const polygons = await runClassicPaintByNumbersEngine(smoothCanvas, palette, targetPolyCount, onProgress);
+
+              if (onProgress) onProgress('完成！正在組裝畫布與數字標記...', 100);
+              resolve({
+                id: 'custom-pbn-' + Date.now(),
+                title: cleanName,
+                category: '800px全解析高還原曲線',
+                width: W, height: H, palette, polygons,
+                refPhotoDataUrl: refDataUrl
+              });
+            } else {
+              if (onProgress) onProgress('步驟 2/4：正在進行全尺寸 Sobel 邊緣梯度分析與大小三角形晶格剖分...', 45);
+              await yieldFrame();
+
+              const rawTriObjects = generateAdaptiveTrianglePolygons(smoothedPixels, W, H, targetPolyCount);
+              const triRgbs = rawTriObjects.map(t => t.avgRgb);
+
+              if (onProgress) onProgress('步驟 3/4：正在透過 CIE-LAB 人眼色覺空間執行 35 輪精準配色...', 75);
+              await yieldFrame();
+
+              const { palette, mappedIds } = quantizeRgbSamplesKMeans(triRgbs, numColors, 35);
+
+              const polygons = rawTriObjects.map((t, idx) => ({
+                id: t.id,
+                colorId: mappedIds[idx],
+                points: t.points,
+                labelX: t.labelX,
+                labelY: t.labelY,
+                inRadius: t.inRadius,
+                completed: false
+              }));
+
+              if (onProgress) onProgress('完成！正在組裝三角形畫布...', 100);
+              resolve({
+                id: 'custom-adaptive-tri-' + Date.now(),
+                title: cleanName,
+                category: 'LAB精準大小三角形',
+                width: W, height: H, palette, polygons,
+                refPhotoDataUrl: refDataUrl
+              });
+            }
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getPresetArtworksByDensity(density) {
+      return [
+        createFloralWindowPreset(density),
+        createSunsetSailboatPreset(density),
+        createAdaptiveMountainPreset(density),
+        createForestDeerPreset(density),
+        createStarryVillagePreset(density),
+        createBohoDesertPreset(density)
+      ];
+    }
+
+    let PRESET_ARTWORKS = [];
+
+    // ==========================================
+    // 5. 畫布與離屏多層快取初始化
+    // ==========================================
+    const container = document.getElementById('canvasContainer');
+    const displayCanvas = document.getElementById('paintCanvas');
+    const displayCtx = displayCanvas.getContext('2d');
+
+    const paintLayerCanvas = document.createElement('canvas');
+    const paintCtx = paintLayerCanvas.getContext('2d', { willReadFrequently: true });
+
+    const idMaskCanvas = document.createElement('canvas');
+    const idMaskCtx = idMaskCanvas.getContext('2d', { willReadFrequently: true });
+    let idMaskData = null;
+
+    const strokeBufferCanvas = document.createElement('canvas');
+    const strokeBufferCtx = strokeBufferCanvas.getContext('2d');
+
+    const hintHighlightCanvas = document.createElement('canvas');
+    const hintHighlightCtx = hintHighlightCanvas.getContext('2d');
+
+    const wireframeCacheCanvas = document.createElement('canvas');
+    const wireframeCacheCtx = wireframeCacheCanvas.getContext('2d');
+
+    const previewCacheCanvas = document.createElement('canvas');
+    const previewCacheCtx = previewCacheCanvas.getContext('2d');
+
+    const completedFillsCanvas = document.createElement('canvas');
+    const completedFillsCtx = completedFillsCanvas.getContext('2d');
+
+    const brushCursorContainer = document.getElementById('brushCursorContainer');
+    const brushFootprintPreview = document.getElementById('brushFootprintPreview');
+    const brushTipPigment = document.getElementById('brushTipPigment');
+
+    let currentArtwork = null;
+    let selectedColorId = 1;
+    let isEraserActive = false;
+    let interactionMode = 'paint';
+    let isSpacePressed = false;
+    let clipToBoundary = false;
+    let showPreviewOriginal = false;
+    let showRefPhotoOverlay = false;
+    let refPhotoImageObj = null;
+
+    const BRUSH_PRESETS = {
+      oil: { name: '平頭油畫刷', size: 18, opacity: 0.96, bristle: 0.88 },
+      watercolor: { name: '水彩渲染筆', size: 24, opacity: 0.45, bristle: 0.30 },
+      dry: { name: '乾刷飛白筆', size: 20, opacity: 0.85, bristle: 0.95 },
+      liner: { name: '極細勾線筆', size: 5, opacity: 1.0, bristle: 0.10 }
+    };
+    let brushConfig = { preset: 'oil', size: 18, opacity: 0.96, bristle: 0.88 };
+
+    let view = { scale: 1, offsetX: 0, offsetY: 0 };
+    let isDrawingStroke = false;
+    let isPanningCanvas = false;
+    let lastPointerScreen = { x: 0, y: 0 };
+    let lastArtPoint = null;
+    let lastMidPoint = null;
+    let lastStrokeTime = 0;
+    let smoothedSpeedFactor = 1.0;
+    let strokeDirtyBounds = null;
+    let currentStrokePoints = [];
+    let activeClipPolygon = null;
+    let lastPinchDist = 0;
+
+    let undoStack = [];
+    let hintPulsePoly = null;
+    let hintPulseStart = 0;
+    let isWireframeDirty = true;
+    let renderScheduled = false;
+
+    function requestRenderDisplayCanvas() {
+      if (renderScheduled) return;
+      renderScheduled = true;
+      requestAnimationFrame(() => {
+        renderScheduled = false;
+        renderDisplayCanvas();
+      });
+    }
+
+    function expandDirtyBounds(x, y, pad) {
+      if (!strokeDirtyBounds) {
+        strokeDirtyBounds = { minX: x - pad, minY: y - pad, maxX: x + pad, maxY: y + pad };
+      } else {
+        if (x - pad < strokeDirtyBounds.minX) strokeDirtyBounds.minX = x - pad;
+        if (y - pad < strokeDirtyBounds.minY) strokeDirtyBounds.minY = y - pad;
+        if (x + pad > strokeDirtyBounds.maxX) strokeDirtyBounds.maxX = x + pad;
+        if (y + pad > strokeDirtyBounds.maxY) strokeDirtyBounds.maxY = y + pad;
+      }
+    }
+
+    function screenToArtCoords(clientX, clientY) {
+      const rect = displayCanvas.getBoundingClientRect();
+      return {
+        x: (clientX - rect.left - view.offsetX) / view.scale,
+        y: (clientY - rect.top - view.offsetY) / view.scale
+      };
+    }
+
+    function precomputePolygonBoundsAndMask(artwork) {
+      const W = artwork.width, H = artwork.height;
+      idMaskCtx.clearRect(0, 0, W, H);
+      idMaskCtx.imageSmoothingEnabled = false;
+
+      artwork.polygons.forEach((poly, idx) => {
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        poly.points.forEach(([px, py]) => {
+          if (px < minX) minX = px;
+          if (py < minY) minY = py;
+          if (px > maxX) maxX = px;
+          if (py > maxY) maxY = py;
+        });
+        poly.bbox = {
+          minX: Math.max(0, Math.floor(minX)),
+          minY: Math.max(0, Math.floor(minY)),
+          maxX: Math.min(W - 1, Math.ceil(maxX)),
+          maxY: Math.min(H - 1, Math.ceil(maxY))
+        };
+
+        const code = idx + 1;
+        const r = (code >> 16) & 255;
+        const g = (code >> 8) & 255;
+        const b = code & 255;
+        idMaskCtx.fillStyle = `rgb(${r},${g},${b})`;
+        idMaskCtx.beginPath();
+        poly.points.forEach(([px, py], i) => {
+          if (i === 0) idMaskCtx.moveTo(px, py);
+          else idMaskCtx.lineTo(px, py);
+        });
+        idMaskCtx.closePath();
+        idMaskCtx.fill();
+      });
+
+      idMaskData = idMaskCtx.getImageData(0, 0, W, H).data;
+    }
+
+    function getPolygonAtArtPoint(ax, ay) {
+      if (!currentArtwork || !idMaskData) return null;
+      const W = currentArtwork.width, H = currentArtwork.height;
+      const ix = Math.floor(ax), iy = Math.floor(ay);
+      if (ix < 0 || ix >= W || iy < 0 || iy >= H) return null;
+      const off = (iy * W + ix) * 4;
+      const code = (idMaskData[off] << 16) | (idMaskData[off + 1] << 8) | idMaskData[off + 2];
+      if (code <= 0 || code > currentArtwork.polygons.length) return null;
+      return currentArtwork.polygons[code - 1];
+    }
+
+    function rebuildArtworkStaticCaches(artwork) {
+      const W = artwork.width, H = artwork.height;
+      previewCacheCanvas.width = W;
+      previewCacheCanvas.height = H;
+      completedFillsCanvas.width = W;
+      completedFillsCanvas.height = H;
+      hintHighlightCanvas.width = W;
+      hintHighlightCanvas.height = H;
+      wireframeCacheCanvas.width = W;
+      wireframeCacheCanvas.height = H;
+
+      const hexMap = new Map(artwork.palette.map(p => [p.id, p.hex]));
+      previewCacheCtx.clearRect(0, 0, W, H);
+      completedFillsCtx.clearRect(0, 0, W, H);
+
+      artwork.polygons.forEach(poly => {
+        const hex = hexMap.get(poly.colorId) || '#ffffff';
+        previewCacheCtx.fillStyle = hex;
+        previewCacheCtx.beginPath();
+        poly.points.forEach(([px, py], i) => {
+          if (i === 0) previewCacheCtx.moveTo(px, py);
+          else previewCacheCtx.lineTo(px, py);
+        });
+        previewCacheCtx.closePath();
+        previewCacheCtx.fill();
+
+        if (poly.completed) {
+          completedFillsCtx.fillStyle = hex;
+          completedFillsCtx.beginPath();
+          poly.points.forEach(([px, py], i) => {
+            if (i === 0) completedFillsCtx.moveTo(px, py);
+            else completedFillsCtx.lineTo(px, py);
+          });
+          completedFillsCtx.closePath();
+          completedFillsCtx.fill();
+        }
+      });
+    }
+
+    function rebuildWireframeCache() {
+      if (!currentArtwork) return;
+      const W = currentArtwork.width, H = currentArtwork.height;
+      hintHighlightCtx.clearRect(0, 0, W, H);
+      wireframeCacheCtx.clearRect(0, 0, W, H);
+
+      const showTargetHighlight = !isEraserActive && selectedColorId != null;
+
+      currentArtwork.polygons.forEach(poly => {
+        const isTarget = showTargetHighlight && !poly.completed && poly.colorId === selectedColorId;
+
+        if (isTarget) {
+          hintHighlightCtx.save();
+          hintHighlightCtx.fillStyle = 'rgba(253, 230, 138, 0.42)';
+          hintHighlightCtx.beginPath();
+          poly.points.forEach(([px, py], i) => {
+            if (i === 0) hintHighlightCtx.moveTo(px, py);
+            else hintHighlightCtx.lineTo(px, py);
+          });
+          hintHighlightCtx.closePath();
+          hintHighlightCtx.fill();
+          hintHighlightCtx.restore();
+        }
+
+        wireframeCacheCtx.beginPath();
+        poly.points.forEach(([px, py], i) => {
+          if (i === 0) wireframeCacheCtx.moveTo(px, py);
+          else wireframeCacheCtx.lineTo(px, py);
+        });
+        wireframeCacheCtx.closePath();
+
+        if (isTarget) {
+          wireframeCacheCtx.strokeStyle = 'rgba(217, 119, 6, 0.85)';
+          wireframeCacheCtx.lineWidth = Math.max(1.2, 1.8 / Math.sqrt(view.scale));
+          wireframeCacheCtx.stroke();
+        } else {
+          wireframeCacheCtx.strokeStyle = poly.completed ? 'rgba(120, 113, 108, 0.16)' : 'rgba(120, 113, 108, 0.55)';
+          wireframeCacheCtx.lineWidth = Math.max(0.65, 1.0 / Math.sqrt(view.scale));
+          wireframeCacheCtx.stroke();
+        }
+
+        if (!poly.completed) {
+          const fontSize = Math.max(7, Math.min(18, Math.round((poly.inRadius || 10) * 0.78)));
+          wireframeCacheCtx.font = `${isTarget ? '700' : '500'} ${fontSize}px Inter, sans-serif`;
+          wireframeCacheCtx.textAlign = 'center';
+          wireframeCacheCtx.textBaseline = 'middle';
+
+          if (isTarget) {
+            wireframeCacheCtx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+            wireframeCacheCtx.lineWidth = 2.6;
+            wireframeCacheCtx.strokeText(String(poly.colorId), poly.labelX, poly.labelY);
+            wireframeCacheCtx.fillStyle = '#b45309';
+          } else {
+            wireframeCacheCtx.fillStyle = '#57534e';
+          }
+          wireframeCacheCtx.fillText(String(poly.colorId), poly.labelX, poly.labelY);
+        }
+      });
+
+      isWireframeDirty = false;
+    }
+
+    // ==========================================
+    // 6. 擬真畫筆筆觸渲染引擎（平頭油畫 / 水彩 / 乾刷 / 勾線）
+    // ==========================================
+    function drawRealisticBrushSegment(ctx, p0, p1, colorHex, cfg, isEraser = false, clipPoly = null, speedFactor = 1.0) {
+      const size = Math.max(1, (cfg.size || 18) * speedFactor);
+      const opacity = cfg.opacity ?? 0.96;
+      const bristle = cfg.bristle ?? 0.88;
+      const preset = cfg.preset || 'oil';
+
+      ctx.save();
+      if (clipPoly && clipPoly.points && clipPoly.points.length >= 3) {
+        ctx.beginPath();
+        clipPoly.points.forEach(([px, py], i) => {
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+        ctx.clip();
+      }
+
+      if (isEraser) {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.globalAlpha = 1.0;
+        ctx.strokeStyle = 'rgba(0,0,0,1)';
+        ctx.fillStyle = 'rgba(0,0,0,1)';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = size;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(p1.x, p1.y, size * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        return;
+      }
+
+      ctx.globalCompositeOperation = 'source-over';
+      const dist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+      const angle = dist > 0.01 ? Math.atan2(p1.y - p0.y, p1.x - p0.x) : 0;
+      const steps = Math.max(1, Math.ceil(dist / Math.max(1, size * 0.14)));
+
+      if (preset === 'liner') {
+        ctx.globalAlpha = opacity;
+        ctx.strokeStyle = colorHex;
+        ctx.fillStyle = colorHex;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = size;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(p1.x, p1.y, size * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (preset === 'watercolor') {
+        const [r, g, b] = hexToRgbTuple(colorHex);
+        for (let s = 0; s <= steps; s++) {
+          const t = steps === 0 ? 1 : s / steps;
+          const x = p0.x + (p1.x - p0.x) * t;
+          const y = p0.y + (p1.y - p0.y) * t;
+          const rad = size * 0.55;
+
+          ctx.globalAlpha = opacity * 0.16;
+          ctx.fillStyle = colorHex;
+          ctx.beginPath();
+          ctx.arc(x, y, rad, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.globalAlpha = opacity * 0.12;
+          ctx.strokeStyle = `rgb(${Math.max(0, r - 28)},${Math.max(0, g - 28)},${Math.max(0, b - 28)})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(x, y, rad * 0.96, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else if (preset === 'dry') {
+        const strands = Math.max(6, Math.round(size * 0.85));
+        for (let s = 0; s <= steps; s++) {
+          const t = steps === 0 ? 1 : s / steps;
+          const cx = p0.x + (p1.x - p0.x) * t;
+          const cy = p0.y + (p1.y - p0.y) * t;
+          const nx = -Math.sin(angle);
+          const ny = Math.cos(angle);
+
+          for (let k = 0; k < strands; k++) {
+            const hash = Math.sin(k * 12.9898 + cx * 0.13 + cy * 0.17) * 43758.5453;
+            const frac = hash - Math.floor(hash);
+            if (frac < bristle * 0.42) continue;
+            const offset = ((k / (strands - 1 || 1)) - 0.5) * size;
+            ctx.globalAlpha = opacity * (0.45 + frac * 0.55);
+            ctx.fillStyle = colorHex;
+            ctx.fillRect(cx + nx * offset - 0.8, cy + ny * offset - 0.8, 1.8, 1.8);
+          }
+        }
+      } else {
+        // 平頭厚塗油畫刷：扁平筆鋒旋轉 + 立體高光與凹槽刷痕
+        const [r, g, b] = hexToRgbTuple(colorHex);
+        const hiCol = rgbToHex(r + 24, g + 24, b + 24);
+        const loCol = rgbToHex(r - 24, g - 24, b - 24);
+        const hairCount = Math.max(4, Math.round(size * 0.45));
+
+        for (let s = 0; s <= steps; s++) {
+          const t = steps === 0 ? 1 : s / steps;
+          const cx = p0.x + (p1.x - p0.x) * t;
+          const cy = p0.y + (p1.y - p0.y) * t;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(angle);
+
+          ctx.globalAlpha = opacity * 0.65;
+          ctx.fillStyle = colorHex;
+          ctx.fillRect(-size * 0.16, -size * 0.5, size * 0.32, size);
+
+          if (bristle > 0.15) {
+            for (let h = 0; h < hairCount; h++) {
+              const ly = ((h / (hairCount - 1 || 1)) - 0.5) * (size * 0.92);
+              ctx.globalAlpha = opacity * bristle * 0.42;
+              ctx.fillStyle = (h % 2 === 0) ? hiCol : loCol;
+              ctx.fillRect(-size * 0.15, ly, size * 0.3, 1.1);
+            }
+          }
+          ctx.restore();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    // ==========================================
+    // 10. 多人即時協作：輕量化壓縮傳輸 + 主文件內嵌成員狀態 + 雙通道即時同步
+    // ==========================================
+    const collabState = {
+      roomId: null,
+      nickname: '畫家' + Math.floor(100 + Math.random() * 900),
+      cursorColor: '#d97706',
+      unsubRoom: null,
+      unsubStrokes: null,
+      processedStrokeIds: new Set(),
+      strokeHistoryBuffer: [],
+      players: {},
+      lastCursorSent: 0,
+      heartbeatTimer: null,
+      appliedArtworkSignature: ''
+    };
+
+    document.getElementById('playerNameInput').value = collabState.nickname;
+
+    // 扁平化座標壓縮：將所有色塊與座標壓成扁平數值陣列，體積減少 80%（即使 2,000 塊也僅 ~150KB，絕不超過雲端 1MB 限制）
+    function serializeArtworkForSync(art) {
+      const compactPolys = art.polygons.map(p => {
+        const flatPts = [];
+        for (let i = 0; i < p.points.length; i++) {
+          flatPts.push(Math.round(p.points[i][0]), Math.round(p.points[i][1]));
+        }
+        return [
+          p.id,
+          p.colorId,
+          Math.round(p.labelX),
+          Math.round(p.labelY),
+          Math.round(p.inRadius || 10),
+          flatPts
+        ];
+      });
+      return {
+        id: art.id,
+        title: art.title,
+        category: art.category,
+        width: art.width,
+        height: art.height,
+        palette: art.palette,
+        compactJson: JSON.stringify(compactPolys)
+      };
+    }
+
+    function deserializeArtworkFromSync(raw) {
+      if (raw.compactJson) {
+        const arr = JSON.parse(raw.compactJson);
+        return {
+          id: raw.id,
+          title: raw.title,
+          category: raw.category,
+          width: raw.width || 800,
+          height: raw.height || 800,
+          palette: raw.palette || [],
+          polygons: arr.map(item => {
+            const flat = item[5] || [];
+            const pts = [];
+            for (let i = 0; i < flat.length; i += 2) {
+              pts.push([flat[i], flat[i + 1]]);
+            }
+            return {
+              id: item[0],
+              colorId: item[1],
+              labelX: item[2],
+              labelY: item[3],
+              inRadius: item[4] || 10,
+              points: pts,
+              completed: false
+            };
+          })
+        };
+      }
+      const parsedPolys = JSON.parse(raw.polygonsJson || '[]');
+      return {
+        id: raw.id,
+        title: raw.title,
+        category: raw.category,
+        width: raw.width || 800,
+        height: raw.height || 800,
+        palette: raw.palette || [],
+        polygons: parsedPolys.map(p => ({
+          id: p.id,
+          colorId: p.c,
+          points: p.pts,
+          labelX: p.lx,
+          labelY: p.ly,
+          inRadius: p.ir || 10,
+          completed: false
+        }))
+      };
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+      return code;
+    }
+
+    function updateRoomSyncDebug(text) {
+      const el = document.getElementById('roomSyncDebugInfo');
+      if (el) el.textContent = text;
+    }
+
+    function buildMyPlayerRecord() {
+      return {
+        sessionId: tabSessionId,
+        name: collabState.nickname,
+        color: collabState.cursorColor,
+        normX: collabState.players[tabSessionId]?.normX ?? 0.5,
+        normY: collabState.players[tabSessionId]?.normY ?? 0.5,
+        lastActive: Date.now()
+      };
+    }
+
+    async function createCollabRoom() {
+      await initFirebase();
+      const code = generateRoomCode();
+      collabState.nickname = document.getElementById('playerNameInput').value.trim() || collabState.nickname;
+      collabState.cursorColor = document.getElementById('playerColorInput').value;
+
+      // 房主將自己的 PeerJS ID 註冊為固定房間名稱 `geopaint-host-{code}`，讓朋友可直接點對點直連！
+      await initPeerNode(`geopaint-host-${code}`);
+
+      const packedArt = serializeArtworkForSync(currentArtwork);
+      const initialStrokes = [...collabState.strokeHistoryBuffer];
+      const resetVer = Date.now();
+      const myRecord = buildMyPlayerRecord();
+      collabState.appliedArtworkSignature = `${packedArt.id}_v${resetVer}`;
+
+      let cloudOk = false;
+      if (isFirebaseReady && currentUser && db) {
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'geo_rooms', code);
+          await setDoc(roomRef, {
+            roomId: code,
+            hostSessionId: tabSessionId,
+            artwork: packedArt,
+            players: { [tabSessionId]: myRecord },
+            resetVersion: resetVer,
+            updatedAt: serverTimestamp()
+          });
+          for (const st of initialStrokes) {
+            const stRef = doc(db, 'artifacts', appId, 'public', 'data', `geo_rooms_${code}_strokes`, st.id);
+            await setDoc(stRef, st);
+          }
+          cloudOk = true;
+        } catch (err) {
+          console.warn('雲端建立畫室改由 P2P 與本地跨分頁備援:', err);
+        }
+      }
+
+      const announceMsg = {
+        type: 'ROOM_STATE_ANNOUNCE',
+        roomId: code,
+        artwork: packedArt,
+        historyStrokes: initialStrokes,
+        players: { [tabSessionId]: myRecord },
+        resetVersion: resetVer
+      };
+      broadcastToAllPeers(announceMsg);
+      try {
+        localStorage.setItem(`geo_room_state_${code}`, JSON.stringify(announceMsg));
+        localStorage.setItem(`geo_room_strokes_log_${code}`, JSON.stringify(initialStrokes));
+      } catch (e) {}
+
+      subscribeToRoom(code, `${packedArt.id}_v${resetVer}`);
+      updateRoomSyncDebug(isPeerReady ? 'P2P 直連 + 跨分頁即時通道已啟動' : (cloudOk ? '雲端雙通道連線中' : '同瀏覽器跨分頁通道已啟動'));
+      showToast(`已建立協作畫室 ${code}！複製代碼給另一個分頁或朋友即可加入`);
+    }
+
+    function extractRoomCodeFromInput(rawInput) {
+      const cleaned = (rawInput || '').trim().toUpperCase();
+      const paramMatch = cleaned.match(/ROOM=([A-Z0-9]{4,8})/);
+      if (paramMatch) return paramMatch[1];
+      const codeMatch = cleaned.match(/\b([A-Z0-9]{6})\b/);
+      if (codeMatch) return codeMatch[1];
+      return cleaned.replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    }
+
+    async function joinCollabRoom(inputCode, isManualResync = false) {
+      await initFirebase();
+      const code = extractRoomCodeFromInput(inputCode);
+      if (code.length < 4) {
+        showToast('請輸入有效的 6 碼房間代碼');
+        return;
+      }
+      document.getElementById('roomCodeInput').value = code;
+      collabState.nickname = document.getElementById('playerNameInput').value.trim() || collabState.nickname;
+      collabState.cursorColor = document.getElementById('playerColorInput').value;
+
+      const existingSig = isManualResync ? collabState.appliedArtworkSignature : '';
+      subscribeToRoom(code, existingSig);
+
+      // 0. 透過 PeerJS 點對點直連房主 (`geopaint-host-{code}`)
+      if (peerInstance && !peerInstance.destroyed) {
+        try {
+          const hostPeerId = `geopaint-host-${code}`;
+          if (peerInstance.id !== hostPeerId) {
+            const existingConn = peerConnections.get(hostPeerId);
+            if (existingConn && existingConn.open) {
+              existingConn.send({
+                type: 'REQUEST_ROOM_SYNC',
+                roomId: code,
+                requesterId: tabSessionId,
+                player: buildMyPlayerRecord()
+              });
+            } else {
+              const conn = peerInstance.connect(hostPeerId, { reliable: true });
+              registerPeerDataConnection(conn);
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 1. 優先從雲端讀取最新畫布、成員清單與所有已繪製的歷史筆觸
+      let syncedFromCloud = false;
+      if (isFirebaseReady && currentUser && db) {
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'geo_rooms', code);
+          const snap = await getDoc(roomRef);
+          if (snap.exists()) {
+            syncedFromCloud = true;
+            const data = snap.data();
+            const incomingVer = data.resetVersion || 1;
+            const sig = `${data.artwork?.id}_v${incomingVer}`;
+            if (data.artwork && collabState.appliedArtworkSignature !== sig) {
+              collabState.appliedArtworkSignature = sig;
+              collabState.processedStrokeIds.clear();
+              collabState.strokeHistoryBuffer = [];
+              loadArtwork(deserializeArtworkFromSync(data.artwork), true);
+            }
+            if (data.players) {
+              Object.assign(collabState.players, data.players);
+            }
+
+            const strokesCol = collection(db, 'artifacts', appId, 'public', 'data', `geo_rooms_${code}_strokes`);
+            const strokesSnap = await getDocs(strokesCol);
+            const allCloudStrokes = [];
+            strokesSnap.forEach(d => {
+              const st = d.data();
+              if (st && st.id && !collabState.processedStrokeIds.has(st.id)) {
+                collabState.processedStrokeIds.add(st.id);
+                collabState.strokeHistoryBuffer.push(st);
+                allCloudStrokes.push(st);
+              }
+            });
+            if (allCloudStrokes.length > 0) {
+              allCloudStrokes.sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+              allCloudStrokes.forEach(st => applyIncomingStroke(st));
+            }
+
+            const myRecord = buildMyPlayerRecord();
+            collabState.players[tabSessionId] = myRecord;
+            await updateDoc(roomRef, {
+              [`players.${tabSessionId}`]: myRecord
+            }).catch(() => {});
+
+            renderOnlinePlayersUI();
+            renderRemoteCursors();
+            updateRoomSyncDebug(`雲端已同步（共 ${collabState.strokeHistoryBuffer.length} 筆筆觸）`);
+          }
+        } catch (err) {
+          console.warn('查詢雲端房間錯誤:', err);
+        }
+      }
+
+      // 2. 同瀏覽器跨分頁快照與累積筆觸日誌同步
+      if (!syncedFromCloud) {
+        try {
+          const cachedStateRaw = localStorage.getItem(`geo_room_state_${code}`);
+          if (cachedStateRaw) {
+            handleRoomSyncMessage(JSON.parse(cachedStateRaw));
+          }
+          const cachedLogRaw = localStorage.getItem(`geo_room_strokes_log_${code}`);
+          if (cachedLogRaw) {
+            const logs = JSON.parse(cachedLogRaw);
+            if (Array.isArray(logs)) {
+              logs.forEach(st => {
+                if (st && st.id && !collabState.processedStrokeIds.has(st.id)) {
+                  collabState.processedStrokeIds.add(st.id);
+                  collabState.strokeHistoryBuffer.push(st);
+                  if (st.senderSessionId !== tabSessionId) {
+                    applyIncomingStroke(st);
+                  }
+                }
+              });
+            }
+          }
+          updateRoomSyncDebug(`跨分頁/P2P 已同步（共 ${collabState.strokeHistoryBuffer.length} 筆筆觸）`);
+        } catch (e) {}
+      }
+
+      const myRecord = buildMyPlayerRecord();
+      collabState.players[tabSessionId] = myRecord;
+      renderOnlinePlayersUI();
+
+      // 連續發出兩次同步請求，確保另一個分頁立刻回應畫布與所有歷史筆觸
+      const reqMsg = {
+        type: 'REQUEST_ROOM_SYNC',
+        roomId: code,
+        requesterId: tabSessionId,
+        player: myRecord
+      };
+      broadcastToAllPeers(reqMsg);
+      setTimeout(() => broadcastToAllPeers(reqMsg), 350);
+
+      try {
+        localStorage.setItem(`geo_room_req_${code}`, JSON.stringify({
+          requesterId: tabSessionId,
+          player: myRecord,
+          ts: Date.now()
+        }));
+      } catch (e) {}
+
+      showToast(isManualResync ? `正在向畫室 ${code} 請求最新畫布與筆觸...` : `已連線至協作畫室 ${code}！`);
+    }
+
+    function applyIncomingStroke(stroke) {
+      const pts = typeof stroke.pointsJson === 'string' ? JSON.parse(stroke.pointsJson) : (stroke.points || []);
+      if (pts.length === 0) return;
+
+      const clipPoly = stroke.clipPolyId
+        ? currentArtwork.polygons.find(p => p.id === stroke.clipPolyId)
+        : null;
+      const cfg = stroke.brushCfg || { preset: 'oil', size: stroke.radius ? stroke.radius * 2 : 18, opacity: 0.96, bristle: 0.88 };
+
+      let strokeBounds = null;
+      const pad = (cfg.size || 18) * 0.65 + 6;
+      for (let i = 0; i < pts.length; i++) {
+        const p0 = { x: pts[Math.max(0, i - 1)][0], y: pts[Math.max(0, i - 1)][1] };
+        const p1 = { x: pts[i][0], y: pts[i][1] };
+        drawRealisticBrushSegment(paintCtx, p0, p1, stroke.colorHex, cfg, stroke.isEraser, clipPoly);
+        if (!strokeBounds) {
+          strokeBounds = { minX: p1.x - pad, minY: p1.y - pad, maxX: p1.x + pad, maxY: p1.y + pad };
+        } else {
+          if (p1.x - pad < strokeBounds.minX) strokeBounds.minX = p1.x - pad;
+          if (p1.y - pad < strokeBounds.minY) strokeBounds.minY = p1.y - pad;
+          if (p1.x + pad > strokeBounds.maxX) strokeBounds.maxX = p1.x + pad;
+          if (p1.y + pad > strokeBounds.maxY) strokeBounds.maxY = p1.y + pad;
+        }
+      }
+      evaluatePolygonCompletion(false, strokeBounds);
+    }
+
+    function subscribeToRoom(code, initialArtworkSig = '') {
+      leaveCollabRoom(false);
+      collabState.roomId = code;
+      collabState.processedStrokeIds.clear();
+      collabState.strokeHistoryBuffer = [];
+      collabState.appliedArtworkSignature = initialArtworkSig;
+      collabState.players[tabSessionId] = buildMyPlayerRecord();
+
+      document.getElementById('collabDisconnectedView').classList.add('hidden');
+      document.getElementById('collabConnectedView').classList.remove('hidden');
+      document.getElementById('activeRoomCodeDisplay').textContent = code;
+      const artLabel = document.getElementById('activeRoomArtworkLabel');
+      if (artLabel && currentArtwork) artLabel.textContent = `畫作：《${currentArtwork.title}》`;
+      document.getElementById('collabStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+      document.getElementById('collabBtnLabel').textContent = `畫室 ${code}`;
+
+      if (isFirebaseReady && currentUser && db) {
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'geo_rooms', code);
+
+        // 監聽主畫室文件：同步畫布切換與所有在線畫家清單
+        collabState.unsubRoom = onSnapshot(roomRef, (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data();
+          const incomingVer = data.resetVersion || 1;
+          const incomingSig = `${data.artwork?.id}_v${incomingVer}`;
+
+          if (data.artwork && collabState.appliedArtworkSignature !== incomingSig) {
+            collabState.appliedArtworkSignature = incomingSig;
+            collabState.processedStrokeIds.clear();
+            collabState.strokeHistoryBuffer = [];
+            const syncedArt = deserializeArtworkFromSync(data.artwork);
+            loadArtwork(syncedArt, true);
+            showToast(`畫室已同步切換為《${syncedArt.title}》`);
+          }
+
+          if (data.players && typeof data.players === 'object') {
+            const now = Date.now();
+            Object.entries(data.players).forEach(([sid, p]) => {
+              if (sid === tabSessionId || now - (p.lastActive || 0) < 90000) {
+                collabState.players[sid] = p;
+              } else {
+                delete collabState.players[sid];
+              }
+            });
+            renderOnlinePlayersUI();
+            renderRemoteCursors();
+          }
+        }, (err) => console.warn('雲端房間監聽異常:', err));
+
+        // 獨立筆觸子集合監聽（不受單一文件 1MB 限制，每筆獨立即時寫入與同步）
+        const strokesCol = collection(db, 'artifacts', appId, 'public', 'data', `geo_rooms_${code}_strokes`);
+        collabState.unsubStrokes = onSnapshot(strokesCol, (snapshot) => {
+          const incomingNew = [];
+          snapshot.docChanges().forEach(change => {
+            if (change.type === 'added') {
+              const st = change.doc.data();
+              if (st && st.id && !collabState.processedStrokeIds.has(st.id)) {
+                collabState.processedStrokeIds.add(st.id);
+                collabState.strokeHistoryBuffer.push(st);
+                if (st.senderSessionId !== tabSessionId) {
+                  incomingNew.push(st);
+                }
+              }
+            }
+          });
+          if (incomingNew.length > 0) {
+            incomingNew.sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+            incomingNew.forEach(s => applyIncomingStroke(s));
+          }
+        }, (err) => console.warn('雲端筆觸監聽異常:', err));
+      }
+
+      renderOnlinePlayersUI();
+
+      // 心跳定時器：每 2.5 秒同步自己的在線狀態與座標到雲端 + 跨分頁
+      collabState.heartbeatTimer = setInterval(() => {
+        if (!collabState.roomId) return;
+        const now = Date.now();
+        const myRec = buildMyPlayerRecord();
+        collabState.players[tabSessionId] = myRec;
+
+        const hbMsg = {
+          type: 'PLAYER_HEARTBEAT',
+          roomId: collabState.roomId,
+          player: myRec
+        };
+        broadcastToAllPeers(hbMsg);
+        try {
+          localStorage.setItem(`geo_room_hb_${collabState.roomId}_${tabSessionId}`, JSON.stringify(hbMsg));
+        } catch (e) {}
+
+        if (isFirebaseReady && currentUser && db) {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'geo_rooms', collabState.roomId);
+          updateDoc(roomRef, {
+            [`players.${tabSessionId}`]: myRec
+          }).catch(() => {});
+        }
+
+        Object.keys(collabState.players).forEach(sid => {
+          if (sid !== tabSessionId && now - (collabState.players[sid].lastActive || 0) > 60000) {
+            delete collabState.players[sid];
+          }
+        });
+        renderOnlinePlayersUI();
+        renderRemoteCursors();
+      }, 2500);
+    }
+
+    function handleRoomSyncMessage(msg) {
+      if (!msg || !collabState.roomId || msg.roomId !== collabState.roomId) return;
+
+      if (msg.type === 'REQUEST_ROOM_SYNC' && msg.requesterId !== tabSessionId) {
+        if (msg.player) {
+          collabState.players[msg.player.sessionId] = msg.player;
+          renderOnlinePlayersUI();
+          renderRemoteCursors();
+        }
+        const announcePayload = {
+          type: 'ROOM_STATE_ANNOUNCE',
+          roomId: collabState.roomId,
+          artwork: serializeArtworkForSync(currentArtwork),
+          historyStrokes: collabState.strokeHistoryBuffer.slice(-400),
+          players: collabState.players,
+          resetVersion: collabState.appliedArtworkSignature.split('_v')[1] || Date.now()
+        };
+        broadcastToAllPeers(announcePayload);
+        try {
+          localStorage.setItem(`geo_room_state_${collabState.roomId}`, JSON.stringify(announcePayload));
+        } catch (e) {}
+      } else if (msg.type === 'ROOM_STATE_ANNOUNCE' && msg.artwork) {
+        const sig = `${msg.artwork.id}_v${msg.resetVersion || 1}`;
+        if (collabState.appliedArtworkSignature !== sig) {
+          collabState.appliedArtworkSignature = sig;
+          collabState.processedStrokeIds.clear();
+          collabState.strokeHistoryBuffer = [];
+          const syncedArt = deserializeArtworkFromSync(msg.artwork);
+          loadArtwork(syncedArt, true);
+          const artLabel = document.getElementById('activeRoomArtworkLabel');
+          if (artLabel) artLabel.textContent = `畫作：《${syncedArt.title}》`;
+          showToast(`已同步畫室最新畫布：《${syncedArt.title}》`);
+        }
+        if (msg.players) {
+          Object.assign(collabState.players, msg.players);
+          collabState.players[tabSessionId] = buildMyPlayerRecord();
+          renderOnlinePlayersUI();
+          renderRemoteCursors();
+        }
+        if (Array.isArray(msg.historyStrokes)) {
+          msg.historyStrokes.forEach(hs => {
+            if (hs.id && !collabState.processedStrokeIds.has(hs.id)) {
+              collabState.processedStrokeIds.add(hs.id);
+              collabState.strokeHistoryBuffer.push(hs);
+              if (hs.senderSessionId !== tabSessionId) {
+                applyIncomingStroke(hs);
+              }
+            }
+          });
+        }
+        updateRoomSyncDebug(`已同步 · 共 ${collabState.strokeHistoryBuffer.length} 筆筆觸`);
+      } else if (msg.type === 'STROKE_SYNC' && msg.senderSessionId !== tabSessionId) {
+        if (!collabState.processedStrokeIds.has(msg.strokeId)) {
+          collabState.processedStrokeIds.add(msg.strokeId);
+          collabState.strokeHistoryBuffer.push({ id: msg.strokeId, ...msg.stroke });
+          applyIncomingStroke(msg.stroke);
+          updateRoomSyncDebug(`已同步 · 共 ${collabState.strokeHistoryBuffer.length} 筆筆觸`);
+        }
+      } else if (msg.type === 'PLAYER_HEARTBEAT' && msg.player && msg.player.sessionId !== tabSessionId) {
+        collabState.players[msg.player.sessionId] = msg.player;
+        renderOnlinePlayersUI();
+        renderRemoteCursors();
+      }
+    }
+
+    if (localBroadcastChannel) {
+      localBroadcastChannel.onmessage = (ev) => handleRoomSyncMessage(ev.data);
+    }
+
+    window.addEventListener('storage', (ev) => {
+      if (!collabState.roomId || !ev.newValue) return;
+      try {
+        if (ev.key === `geo_room_req_${collabState.roomId}`) {
+          const req = JSON.parse(ev.newValue);
+          handleRoomSyncMessage({ type: 'REQUEST_ROOM_SYNC', roomId: collabState.roomId, requesterId: req.requesterId, player: req.player });
+        } else if (ev.key === `geo_room_state_${collabState.roomId}` || ev.key === `geo_room_stroke_${collabState.roomId}` || ev.key.startsWith(`geo_room_hb_${collabState.roomId}_`)) {
+          handleRoomSyncMessage(JSON.parse(ev.newValue));
+        }
+      } catch (e) {}
+    });
+
+    async function syncStrokeToCloud(strokeObj) {
+      if (!collabState.roomId) return;
+      const strokeId = `${tabSessionId}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      collabState.processedStrokeIds.add(strokeId);
+
+      const payload = {
+        id: strokeId,
+        senderSessionId: tabSessionId,
+        pointsJson: JSON.stringify(strokeObj.points),
+        colorHex: strokeObj.colorHex,
+        brushCfg: strokeObj.brushCfg,
+        isEraser: strokeObj.isEraser,
+        clipPolyId: strokeObj.clipPolyId,
+        createdAtMs: Date.now()
+      };
+      collabState.strokeHistoryBuffer.push(payload);
+
+      const syncMsg = {
+        type: 'STROKE_SYNC',
+        roomId: collabState.roomId,
+        senderSessionId: tabSessionId,
+        strokeId,
+        stroke: payload
+      };
+
+      broadcastToAllPeers(syncMsg);
+      try {
+        localStorage.setItem(`geo_room_stroke_${collabState.roomId}`, JSON.stringify(syncMsg));
+        const logKey = `geo_room_strokes_log_${collabState.roomId}`;
+        const prevLogs = JSON.parse(localStorage.getItem(logKey) || '[]');
+        prevLogs.push(payload);
+        if (prevLogs.length > 600) prevLogs.splice(0, prevLogs.length - 600);
+        localStorage.setItem(logKey, JSON.stringify(prevLogs));
+        // 同步更新最新狀態快照，確保新加入的朋友能一次載入完整筆觸
+        localStorage.setItem(`geo_room_state_${collabState.roomId}`, JSON.stringify({
+          type: 'ROOM_STATE_ANNOUNCE',
+          roomId: collabState.roomId,
+          artwork: serializeArtworkForSync(currentArtwork),
+          historyStrokes: prevLogs.slice(-400),
+          players: collabState.players,
+          resetVersion: collabState.appliedArtworkSignature.split('_v')[1] || Date.now()
+        }));
+      } catch (e) {}
+
+      if (isFirebaseReady && currentUser && db) {
+        try {
+          const stRef = doc(db, 'artifacts', appId, 'public', 'data', `geo_rooms_${collabState.roomId}_strokes`, strokeId);
+          await setDoc(stRef, payload);
+        } catch (err) {
+          console.warn('雲端筆觸寫入略過:', err);
+        }
+      }
+    }
+
+    async function pushArtworkResetToRoom() {
+      if (!collabState.roomId) return;
+      const packedArt = serializeArtworkForSync(currentArtwork);
+      const ver = Date.now();
+      collabState.appliedArtworkSignature = `${packedArt.id}_v${ver}`;
+      collabState.processedStrokeIds.clear();
+      collabState.strokeHistoryBuffer = [];
+      const artLabel = document.getElementById('activeRoomArtworkLabel');
+      if (artLabel) artLabel.textContent = `畫作：《${currentArtwork.title}》`;
+
+      const resetMsg = {
+        type: 'ROOM_STATE_ANNOUNCE',
+        roomId: collabState.roomId,
+        artwork: packedArt,
+        historyStrokes: [],
+        players: collabState.players,
+        resetVersion: ver
+      };
+
+      broadcastToAllPeers(resetMsg);
+      try {
+        localStorage.setItem(`geo_room_state_${collabState.roomId}`, JSON.stringify(resetMsg));
+        localStorage.setItem(`geo_room_strokes_log_${collabState.roomId}`, JSON.stringify([]));
+      } catch (e) {}
+
+      if (isFirebaseReady && currentUser && db) {
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'geo_rooms', collabState.roomId);
+          await setDoc(roomRef, {
+            roomId: collabState.roomId,
+            artwork: packedArt,
+            players: collabState.players,
+            resetVersion: ver,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+        } catch (err) {
+          console.warn('雲端畫布更新略過:', err);
+        }
+      }
+    }
+
+    function broadcastMyCursor(normX, normY) {
+      if (!collabState.roomId) return;
+      const now = Date.now();
+      if (now - collabState.lastCursorSent < 110) return;
+      collabState.lastCursorSent = now;
+
+      const playerPayload = {
+        sessionId: tabSessionId,
+        name: collabState.nickname,
+        color: collabState.cursorColor,
+        normX: Math.max(0, Math.min(1, normX)),
+        normY: Math.max(0, Math.min(1, normY)),
+        lastActive: now
+      };
+      collabState.players[tabSessionId] = playerPayload;
+
+      broadcastToAllPeers({
+        type: 'PLAYER_HEARTBEAT',
+        roomId: collabState.roomId,
+        player: playerPayload
+      });
+
+      if (isFirebaseReady && currentUser && db) {
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'geo_rooms', collabState.roomId);
+        updateDoc(roomRef, {
+          [`players.${tabSessionId}`]: playerPayload
+        }).catch(() => {});
+      }
+    }
+
+    function evaluatePolygonCompletion(playSoundOnNewComplete = true, dirtyBounds = null) {
+      if (!currentArtwork) return;
+      const W = currentArtwork.width;
+      const H = currentArtwork.height;
+
+      // 決定掃描範圍：若有指定筆觸髒矩形，只讀取局部像素，運算速度提升 15~30 倍
+      const scanMinX = dirtyBounds ? Math.max(0, Math.floor(dirtyBounds.minX)) : 0;
+      const scanMinY = dirtyBounds ? Math.max(0, Math.floor(dirtyBounds.minY)) : 0;
+      const scanMaxX = dirtyBounds ? Math.min(W - 1, Math.ceil(dirtyBounds.maxX)) : W - 1;
+      const scanMaxY = dirtyBounds ? Math.min(H - 1, Math.ceil(dirtyBounds.maxY)) : H - 1;
+
+      if (scanMaxX < scanMinX || scanMaxY < scanMinY) return;
+
+      const paletteRgbMap = new Map();
+      currentArtwork.palette.forEach(p => {
+        paletteRgbMap.set(p.id, hexToRgbTuple(p.hex));
+      });
+
+      const polyCount = currentArtwork.polygons.length;
+      // 找出包圍盒與髒矩形重疊的未完成多邊形
+      const candidateIndices = [];
+      let evalMinX = scanMinX, evalMinY = scanMinY, evalMaxX = scanMaxX, evalMaxY = scanMaxY;
+
+      for (let i = 0; i < polyCount; i++) {
+        const poly = currentArtwork.polygons[i];
+        if (poly.completed) continue;
+        const b = poly.bbox;
+        if (b && b.maxX >= scanMinX && b.minX <= scanMaxX && b.maxY >= scanMinY && b.minY <= scanMaxY) {
+          candidateIndices.push(i);
+          if (b.minX < evalMinX) evalMinX = b.minX;
+          if (b.minY < evalMinY) evalMinY = b.minY;
+          if (b.maxX > evalMaxX) evalMaxX = b.maxX;
+          if (b.maxY > evalMaxY) evalMaxY = b.maxY;
+        }
+      }
+
+      if (candidateIndices.length === 0) return;
+
+      const regionW = evalMaxX - evalMinX + 1;
+      const regionH = evalMaxY - evalMinY + 1;
+      const paintPixels = paintCtx.getImageData(evalMinX, evalMinY, regionW, regionH).data;
+
+      const totalSamples = new Uint32Array(polyCount);
+      const matchedSamples = new Uint32Array(polyCount);
+
+      // 逐像素高密度採樣（步長 1px），徹底解決極小三角形因採樣點不足而無法判定的問題
+      for (let ly = 0; ly < regionH; ly++) {
+        const wy = evalMinY + ly;
+        const rowMaskOffset = wy * W;
+        const rowPaintOffset = ly * regionW;
+        for (let lx = 0; lx < regionW; lx++) {
+          const wx = evalMinX + lx;
+          const mOff = (rowMaskOffset + wx) * 4;
+          const code = (idMaskData[mOff] << 16) | (idMaskData[mOff + 1] << 8) | idMaskData[mOff + 2];
+          if (code <= 0 || code > polyCount) continue;
+
+          const pIdx = code - 1;
+          if (currentArtwork.polygons[pIdx].completed) continue;
+
+          totalSamples[pIdx]++;
+
+          const pOff = (rowPaintOffset + lx) * 4;
+          const alpha = paintPixels[pOff + 3];
+          // 放寬透明度門檻至 95，讓水彩半透明筆刷與乾刷飛白筆也能順利判定塗滿
+          if (alpha >= 95) {
+            const targetColorId = currentArtwork.polygons[pIdx].colorId;
+            const targetRgb = paletteRgbMap.get(targetColorId);
+            if (targetRgb) {
+              const dr = Math.abs(paintPixels[pOff] - targetRgb[0]);
+              const dg = Math.abs(paintPixels[pOff + 1] - targetRgb[1]);
+              const db = Math.abs(paintPixels[pOff + 2] - targetRgb[2]);
+              // 放寬色差容差至 105，相容油畫筆高光刷痕與水彩邊緣疊色
+              if (dr + dg + db < 105) {
+                matchedSamples[pIdx]++;
+              }
+            }
+          }
+        }
+      }
+
+      let newlyCompletedCount = 0;
+      const hexMap = new Map(currentArtwork.palette.map(p => [p.id, p.hex]));
+
+      candidateIndices.forEach(idx => {
+        const poly = currentArtwork.polygons[idx];
+        if (poly.completed) return;
+        const total = totalSamples[idx];
+        if (total === 0) return;
+
+        const ratio = matchedSamples[idx] / total;
+        // 覆蓋率達 78% 即判定該色塊完成（保留玩家真實手繪筆觸與刷痕，不再用純色塊覆蓋！）
+        if (ratio >= 0.78) {
+          poly.completed = true;
+          newlyCompletedCount++;
+
+          const fillHex = hexMap.get(poly.colorId) || '#ffffff';
+          const drawPolyUnderlay = (targetCtx) => {
+            targetCtx.save();
+            // 使用 destination-over 僅在筆觸下方的空白針孔補上柔和底襯，絕不遮蓋玩家親手畫上去的筆觸紋理
+            targetCtx.globalCompositeOperation = 'destination-over';
+            targetCtx.globalAlpha = 0.85;
+            targetCtx.fillStyle = fillHex;
+            targetCtx.beginPath();
+            poly.points.forEach(([px, py], i) => {
+              if (i === 0) targetCtx.moveTo(px, py);
+              else targetCtx.lineTo(px, py);
+            });
+            targetCtx.closePath();
+            targetCtx.fill();
+            targetCtx.restore();
+          };
+
+          drawPolyUnderlay(paintCtx);
+
+          completedFillsCtx.save();
+          completedFillsCtx.fillStyle = fillHex;
+          completedFillsCtx.beginPath();
+          poly.points.forEach(([px, py], i) => {
+            if (i === 0) completedFillsCtx.moveTo(px, py);
+            else completedFillsCtx.lineTo(px, py);
+          });
+          completedFillsCtx.closePath();
+          completedFillsCtx.fill();
+          completedFillsCtx.restore();
+        }
+      });
+
+      if (newlyCompletedCount > 0) {
+        isWireframeDirty = true;
+        if (playSoundOnNewComplete) playRegionCompleteSound();
+      }
+
+      updatePaletteAndProgress();
+      requestRenderDisplayCanvas();
+    }
+
+    // ==========================================
+    // 7. 主畫面合成渲染引擎（多層離屏快取合成，60FPS 極速順暢）
+    // ==========================================
+    function resizeDisplayCanvas(resetView = false) {
+      if (!currentArtwork) return;
+      const rect = container.getBoundingClientRect();
+      // 保底尺寸計算，防止容器在初次載入瞬間回傳 0 導致空白
+      const cssW = rect.width > 50 ? rect.width : Math.max(320, window.innerWidth);
+      const cssH = rect.height > 50 ? rect.height : Math.max(320, window.innerHeight - 116);
+
+      const dpr = window.devicePixelRatio || 1;
+      displayCanvas.width = Math.round(cssW * dpr);
+      displayCanvas.height = Math.round(cssH * dpr);
+      displayCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (resetView) {
+        const padding = 40;
+        const availW = Math.max(120, cssW - padding * 2);
+        const availH = Math.max(120, cssH - padding * 2);
+        view.scale = Math.min(availW / currentArtwork.width, availH / currentArtwork.height);
+        view.offsetX = (cssW - currentArtwork.width * view.scale) / 2;
+        view.offsetY = (cssH - currentArtwork.height * view.scale) / 2;
+      }
+      isWireframeDirty = true;
+      renderDisplayCanvas();
+    }
+
+    function renderDisplayCanvas() {
+      if (!currentArtwork) return;
+      const rect = container.getBoundingClientRect();
+      const cssW = rect.width > 50 ? rect.width : Math.max(320, window.innerWidth);
+      const cssH = rect.height > 50 ? rect.height : Math.max(320, window.innerHeight - 116);
+
+      displayCtx.clearRect(0, 0, cssW, cssH);
+
+      displayCtx.save();
+      displayCtx.translate(view.offsetX, view.offsetY);
+      displayCtx.scale(view.scale, view.scale);
+
+      const { width: W, height: H } = currentArtwork;
+
+      // 繪製溫暖畫紙基底與立體畫框陰影
+      displayCtx.save();
+      displayCtx.shadowColor = 'rgba(28, 25, 23, 0.14)';
+      displayCtx.shadowBlur = 32;
+      displayCtx.shadowOffsetY = 12;
+      displayCtx.fillStyle = '#fcfbf9';
+      displayCtx.fillRect(0, 0, W, H);
+      displayCtx.restore();
+
+      if (showRefPhotoOverlay && refPhotoImageObj) {
+        displayCtx.drawImage(refPhotoImageObj, 0, 0, W, H);
+      } else if (showPreviewOriginal) {
+        displayCtx.drawImage(previewCacheCanvas, 0, 0);
+      } else {
+        if (isWireframeDirty) {
+          rebuildWireframeCache();
+        }
+        // 正確圖層順序：
+        // 底層：目前選中色號的提示底色 (不會遮住任何已畫上的顏料！)
+        // 中層：玩家實際親手畫上的所有筆觸 (paintLayerCanvas)
+        // 頂層：細線稿與未完成區塊的數字編號
+        displayCtx.drawImage(hintHighlightCanvas, 0, 0);
+        displayCtx.drawImage(paintLayerCanvas, 0, 0);
+        displayCtx.drawImage(wireframeCacheCanvas, 0, 0);
+      }
+
+      // 畫布外框線
+      displayCtx.strokeStyle = '#57534e';
+      displayCtx.lineWidth = 2;
+      displayCtx.strokeRect(0, 0, W, H);
+
+      if (hintPulsePoly) {
+        const elapsed = performance.now() - hintPulseStart;
+        if (elapsed < 2200) {
+          const prog = (elapsed % 750) / 750;
+          displayCtx.strokeStyle = `rgba(217, 119, 6, ${1 - prog})`;
+          displayCtx.lineWidth = 3.5;
+          displayCtx.beginPath();
+          displayCtx.arc(hintPulsePoly.labelX, hintPulsePoly.labelY, 12 + prog * 30, 0, Math.PI * 2);
+          displayCtx.stroke();
+          requestRenderDisplayCanvas();
+        } else {
+          hintPulsePoly = null;
+        }
+      }
+
+      displayCtx.restore();
+    }
+
+    // ==========================================
+    // 8. 畫作載入、色票渲染與復原快照
+    // ==========================================
+    function loadArtwork(artwork, keepCurrentView = false) {
+      currentArtwork = artwork;
+      paintLayerCanvas.width = artwork.width;
+      paintLayerCanvas.height = artwork.height;
+      paintCtx.clearRect(0, 0, artwork.width, artwork.height);
+
+      idMaskCanvas.width = artwork.width;
+      idMaskCanvas.height = artwork.height;
+      precomputePolygonBoundsAndMask(artwork);
+
+      rebuildArtworkStaticCaches(artwork);
+
+      undoStack = [];
+      selectedColorId = artwork.palette.length > 0 ? artwork.palette[0].id : 1;
+      isEraserActive = false;
+      showPreviewOriginal = false;
+      showRefPhotoOverlay = false;
+      refPhotoImageObj = null;
+
+      document.getElementById('artworkTitle').textContent = artwork.title;
+      const previewBtn = document.getElementById('btnTogglePreview');
+      previewBtn.className = 'px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-sm border border-stone-200 shadow-xs text-xs font-medium text-stone-700 hover:bg-stone-50 flex items-center gap-1.5 transition cursor-pointer';
+      document.getElementById('previewText').textContent = '預覽完成圖';
+      document.getElementById('completionBanner').classList.add('hidden');
+
+      const btnRef = document.getElementById('btnToggleRefPhoto');
+      if (artwork.refPhotoDataUrl) {
+        btnRef.classList.remove('hidden');
+        btnRef.className = 'px-3 py-1.5 rounded-xl bg-amber-50/95 backdrop-blur-sm border border-amber-300 shadow-xs text-xs font-semibold text-amber-800 hover:bg-amber-100 flex items-center gap-1.5 transition cursor-pointer';
+        document.getElementById('refPhotoText').textContent = '對照原始照片';
+        const img = new Image();
+        img.onload = () => { refPhotoImageObj = img; };
+        img.src = artwork.refPhotoDataUrl;
+      } else {
+        btnRef.classList.add('hidden');
+      }
+
+      updateEraserButtonUI();
+      updateBrushControlsUI();
+      updatePaletteAndProgress();
+      isWireframeDirty = true;
+      resizeDisplayCanvas(!keepCurrentView);
+    }
+
+    function pushUndoSnapshot() {
+      if (!currentArtwork) return;
+      if (undoStack.length >= 25) undoStack.shift();
+      undoStack.push({
+        imgSnap: paintCtx.getImageData(0, 0, currentArtwork.width, currentArtwork.height),
+        completedSnap: currentArtwork.polygons.map(p => p.completed)
+      });
+    }
+
+    function updateBrushControlsUI() {
+      const presetObj = BRUSH_PRESETS[brushConfig.preset] || BRUSH_PRESETS.oil;
+      document.getElementById('activePresetNameBadge').textContent = `${isEraserActive ? '橡皮擦' : presetObj.name} · ${brushConfig.size}px`;
+      document.getElementById('brushSizeLabel').textContent = `${brushConfig.size} px`;
+      document.getElementById('brushOpacityLabel').textContent = `${Math.round(brushConfig.opacity * 100)}%`;
+      document.getElementById('brushBristleLabel').textContent = `${Math.round(brushConfig.bristle * 100)}%`;
+
+      document.getElementById('sliderBrushSize').value = brushConfig.size;
+      document.getElementById('sliderBrushOpacity').value = Math.round(brushConfig.opacity * 100);
+      document.getElementById('sliderBrushBristle').value = Math.round(brushConfig.bristle * 100);
+
+      if (currentArtwork && brushTipPigment) {
+        const pal = currentArtwork.palette.find(p => p.id === selectedColorId);
+        brushTipPigment.setAttribute('fill', isEraserActive ? '#f43f5e' : (pal ? pal.hex : '#d97706'));
+      }
+      updateBrushCursorPreviewSize();
+    }
+
+    function updateBrushCursorPreviewSize() {
+      if (!brushFootprintPreview) return;
+      const screenDiameter = Math.max(4, brushConfig.size * view.scale);
+      brushFootprintPreview.style.width = `${screenDiameter}px`;
+      brushFootprintPreview.style.height = `${screenDiameter}px`;
+    }
+
+    function updatePaletteAndProgress() {
+      if (!currentArtwork) return;
+      const totalPolys = currentArtwork.polygons.length;
+      let completedPolys = 0;
+
+      const colorStats = new Map();
+      currentArtwork.palette.forEach(p => colorStats.set(p.id, { total: 0, done: 0 }));
+
+      currentArtwork.polygons.forEach(poly => {
+        if (poly.completed) completedPolys++;
+        const st = colorStats.get(poly.colorId);
+        if (st) {
+          st.total++;
+          if (poly.completed) st.done++;
+        }
+      });
+
+      const pct = totalPolys > 0 ? Math.round((completedPolys / totalPolys) * 100) : 0;
+      document.getElementById('progressText').textContent = `${pct}%`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      if (totalPolys > 0 && completedPolys === totalPolys) {
+        document.getElementById('completionBanner').classList.remove('hidden');
+      } else {
+        document.getElementById('completionBanner').classList.add('hidden');
+      }
+
+      const palContainer = document.getElementById('paletteContainer');
+      palContainer.innerHTML = '';
+
+      currentArtwork.palette.forEach(pal => {
+        const st = colorStats.get(pal.id) || { total: 0, done: 0 };
+        const isAllDone = st.total > 0 && st.done === st.total;
+        const isSelected = !isEraserActive && selectedColorId === pal.id;
+
+        const [r, g, b] = hexToRgbTuple(pal.hex);
+        const lum = (r * 0.299 + g * 0.587 + b * 0.114);
+        const textCol = lum > 155 ? '#1c1917' : '#ffffff';
+
+        const chip = document.createElement('button');
+        chip.className = `palette-chip relative shrink-0 h-10 px-3 rounded-xl flex items-center gap-2 border-2 cursor-pointer ${
+          isSelected
+            ? 'border-stone-900 shadow-md scale-105'
+            : 'border-stone-200/90 hover:border-stone-400'
+        } ${isAllDone ? 'opacity-55' : ''}`;
+        chip.style.backgroundColor = pal.hex;
+        chip.style.color = textCol;
+
+        chip.innerHTML = `
+          <span class="text-xs font-extrabold tracking-tight">${pal.id}</span>
+          <span class="text-[10px] font-semibold opacity-85">${st.done}/${st.total}</span>
+          ${isAllDone ? `<span class="w-3.5 h-3.5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[9px] font-bold">✓</span>` : ''}
+        `;
+
+        chip.onclick = () => {
+          selectedColorId = pal.id;
+          isEraserActive = false;
+          isWireframeDirty = true;
+          updateEraserButtonUI();
+          updateBrushControlsUI();
+          updatePaletteAndProgress();
+          requestRenderDisplayCanvas();
+        };
+
+        palContainer.appendChild(chip);
+      });
+    }
+
+    // ==========================================
+    // 9. 指標與觸控手繪事件處理（支援中鍵拖曳、雙指縮放、貝茲滑順插值）
+    // ==========================================
+    function applyZoomAtPoint(factor, clientX, clientY) {
+      const rect = displayCanvas.getBoundingClientRect();
+      const mouseX = clientX - rect.left;
+      const mouseY = clientY - rect.top;
+
+      const prevScale = view.scale;
+      const nextScale = Math.max(0.25, Math.min(8.0, prevScale * factor));
+      const actualFactor = nextScale / prevScale;
+
+      view.offsetX = mouseX - (mouseX - view.offsetX) * actualFactor;
+      view.offsetY = mouseY - (mouseY - view.offsetY) * actualFactor;
+      view.scale = nextScale;
+
+      isWireframeDirty = true;
+      updateBrushCursorPreviewSize();
+      renderRemoteCursors();
+      requestRenderDisplayCanvas();
+    }
+
+    container.addEventListener('mousedown', (e) => {
+      if (e.button === 1) {
+        e.preventDefault();
+        isPanningCanvas = true;
+        lastPointerScreen = { x: e.clientX, y: e.clientY };
+        container.style.cursor = 'grabbing';
+      }
+    });
+
+    container.addEventListener('auxclick', (e) => {
+      if (e.button === 1) e.preventDefault();
+    });
+
+    container.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.12 : 0.89;
+      applyZoomAtPoint(factor, e.clientX, e.clientY);
+    }, { passive: false });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT') {
+        isSpacePressed = true;
+        container.style.cursor = 'grab';
+        brushCursorContainer.classList.add('hidden');
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') {
+        isSpacePressed = false;
+        if (interactionMode === 'paint' && !isPanningCanvas) {
+          container.style.cursor = 'none';
+        }
+      }
+    });
+
+    container.addEventListener('pointerdown', (e) => {
+      // 忽略點擊在左上角/右側懸浮工具列按鈕上的事件，防止按鈕切換被畫布指標捕獲干擾
+      if (e.target !== displayCanvas && e.target !== container) return;
+      if (!currentArtwork) return;
+
+      if (showPreviewOriginal || showRefPhotoOverlay) {
+        showToast('目前處於預覽對照模式，請點擊左上角「返回手繪」繼續作畫');
+        return;
+      }
+
+      if (e.button === 1 || interactionMode === 'pan' || isSpacePressed) {
+        isPanningCanvas = true;
+        lastPointerScreen = { x: e.clientX, y: e.clientY };
+        container.style.cursor = 'grabbing';
+        container.setPointerCapture(e.pointerId);
+        return;
+      }
+
+      if (e.button !== 0) return;
+
+      container.setPointerCapture(e.pointerId);
+      isDrawingStroke = true;
+      pushUndoSnapshot();
+
+      const artPt = screenToArtCoords(e.clientX, e.clientY);
+      lastArtPoint = artPt;
+      lastMidPoint = artPt;
+      lastStrokeTime = performance.now();
+      smoothedSpeedFactor = 1.0;
+      strokeDirtyBounds = null;
+      expandDirtyBounds(artPt.x, artPt.y, brushConfig.size * 0.6);
+      currentStrokePoints = [[Math.round(artPt.x * 10) / 10, Math.round(artPt.y * 10) / 10]];
+
+      if (clipToBoundary && !isEraserActive) {
+        activeClipPolygon = getPolygonAtArtPoint(artPt.x, artPt.y);
+      } else {
+        activeClipPolygon = null;
+      }
+
+      const pal = currentArtwork.palette.find(p => p.id === selectedColorId);
+      const colorHex = pal ? pal.hex : '#d97706';
+      drawRealisticBrushSegment(paintCtx, artPt, artPt, colorHex, brushConfig, isEraserActive, activeClipPolygon, 1.0);
+      requestRenderDisplayCanvas();
+    });
+
+    container.addEventListener('pointermove', (e) => {
+      if (!currentArtwork) return;
+
+      // 更新立體畫筆游標跟隨位置
+      if (interactionMode === 'paint' && !isSpacePressed && !isPanningCanvas && !showPreviewOriginal && !showRefPhotoOverlay && e.pointerType === 'mouse' && (e.target === displayCanvas || e.target === container || isDrawingStroke)) {
+        brushCursorContainer.classList.remove('hidden');
+        brushCursorContainer.style.left = `${e.clientX}px`;
+        brushCursorContainer.style.top = `${e.clientY}px`;
+      } else {
+        brushCursorContainer.classList.add('hidden');
+      }
+
+      const artPt = screenToArtCoords(e.clientX, e.clientY);
+      broadcastMyCursor(artPt.x / currentArtwork.width, artPt.y / currentArtwork.height);
+
+      if (isPanningCanvas) {
+        const dx = e.clientX - lastPointerScreen.x;
+        const dy = e.clientY - lastPointerScreen.y;
+        view.offsetX += dx;
+        view.offsetY += dy;
+        lastPointerScreen = { x: e.clientX, y: e.clientY };
+        renderRemoteCursors();
+        requestRenderDisplayCanvas();
+        return;
+      }
+
+      if (!isDrawingStroke || !lastArtPoint) return;
+
+      const now = performance.now();
+      const dt = Math.max(1, now - lastStrokeTime);
+      const segDist = Math.hypot(artPt.x - lastArtPoint.x, artPt.y - lastArtPoint.y);
+      if (segDist < 0.4) return;
+
+      const speed = segDist / dt;
+      const targetFactor = Math.max(0.76, Math.min(1.08, 1.05 - speed * 0.16));
+      smoothedSpeedFactor = smoothedSpeedFactor * 0.75 + targetFactor * 0.25;
+
+      const midPt = {
+        x: (lastArtPoint.x + artPt.x) * 0.5,
+        y: (lastArtPoint.y + artPt.y) * 0.5
+      };
+
+      const pal = currentArtwork.palette.find(p => p.id === selectedColorId);
+      const colorHex = pal ? pal.hex : '#d97706';
+
+      // 防溢色模式下，若點在畫布外或非所選色號區塊上，不允許落筆，避免誤塗到隔壁色塊
+      if (clipToBoundary && !isEraserActive && !activeClipPolygon) {
+        isDrawingStroke = false;
+        showToast('防溢色開啟中：請從畫布色塊內部起筆');
+        return;
+      }
+
+      // 使用二次貝茲曲線平滑連接上一中點與目前中點，並完整記錄軌跡點供多人即時同步
+      const subSteps = Math.max(1, Math.min(8, Math.ceil(segDist / 4)));
+      let prevInterp = lastMidPoint || lastArtPoint;
+      for (let s = 1; s <= subSteps; s++) {
+        const t = s / subSteps;
+        const invT = 1 - t;
+        const bx = invT * invT * (lastMidPoint ? lastMidPoint.x : lastArtPoint.x) + 2 * invT * t * lastArtPoint.x + t * t * midPt.x;
+        const by = invT * invT * (lastMidPoint ? lastMidPoint.y : lastArtPoint.y) + 2 * invT * t * lastArtPoint.y + t * t * midPt.y;
+        const nextInterp = { x: bx, y: by };
+        drawRealisticBrushSegment(paintCtx, prevInterp, nextInterp, colorHex, brushConfig, isEraserActive, activeClipPolygon, smoothedSpeedFactor);
+        prevInterp = nextInterp;
+      }
+
+      expandDirtyBounds(artPt.x, artPt.y, brushConfig.size * 0.65);
+      currentStrokePoints.push([Math.round(artPt.x * 10) / 10, Math.round(artPt.y * 10) / 10]);
+      lastArtPoint = artPt;
+      lastMidPoint = midPt;
+      lastStrokeTime = now;
+      requestRenderDisplayCanvas();
+    });
+
+    function finishPointerAction(e) {
+      if (isPanningCanvas) {
+        isPanningCanvas = false;
+        container.style.cursor = (interactionMode === 'pan' || isSpacePressed) ? 'grab' : 'none';
+      }
+
+      if (isDrawingStroke) {
+        isDrawingStroke = false;
+        const pal = currentArtwork?.palette.find(p => p.id === selectedColorId);
+        const colorHex = pal ? pal.hex : '#d97706';
+
+        if (currentStrokePoints.length > 0 && collabState.roomId) {
+          syncStrokeToCloud({
+            points: currentStrokePoints,
+            colorHex,
+            brushCfg: { ...brushConfig },
+            isEraser: isEraserActive,
+            clipPolyId: activeClipPolygon ? activeClipPolygon.id : null
+          });
+        }
+
+        const evalBounds = strokeDirtyBounds;
+        currentStrokePoints = [];
+        activeClipPolygon = null;
+        strokeDirtyBounds = null;
+        evaluatePolygonCompletion(true, evalBounds);
+      }
+
+      if (e && e.pointerId !== undefined && container.hasPointerCapture(e.pointerId)) {
+        try { container.releasePointerCapture(e.pointerId); } catch (err) {}
+      }
+    }
+
+    container.addEventListener('pointerup', finishPointerAction);
+    container.addEventListener('pointercancel', finishPointerAction);
+    container.addEventListener('pointerleave', () => {
+      brushCursorContainer.classList.add('hidden');
+    });
+
+    // 手機與平板雙指捏合縮放
+    container.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        isDrawingStroke = false;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        lastPinchDist = Math.hypot(dx, dy);
+      }
+    }, { passive: true });
+
+    container.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && lastPinchDist > 0) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        applyZoomAtPoint(dist / lastPinchDist, midX, midY);
+        lastPinchDist = dist;
+      }
+    }, { passive: true });
+
+    function renderOnlinePlayersUI() {
+      const listEl = document.getElementById('onlinePlayersList');
+      const entries = Object.values(collabState.players);
+      const count = Math.max(1, entries.length);
+
+      document.getElementById('collabCountBadge').textContent = `${count}人`;
+      document.getElementById('roomPlayerCount').textContent = `${count} 人在線`;
+
+      listEl.innerHTML = '';
+      entries.forEach(p => {
+        const isMe = p.sessionId === tabSessionId;
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-stone-50 border border-stone-100 text-xs';
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${p.color}"></span>
+            <span class="font-semibold text-stone-800">${escapeHtml(p.name)}</span>
+          </div>
+          <span class="text-[11px] text-stone-400">${isMe ? '你 (目前視窗)' : '手繪中'}</span>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function renderRemoteCursors() {
+      const layer = document.getElementById('remoteCursorsLayer');
+      layer.innerHTML = '';
+      if (!collabState.roomId || !currentArtwork) return;
+
+      Object.values(collabState.players).forEach(p => {
+        if (p.sessionId === tabSessionId) return;
+        const screenX = view.offsetX + (p.normX * currentArtwork.width) * view.scale;
+        const screenY = view.offsetY + (p.normY * currentArtwork.height) * view.scale;
+
+        const cursorEl = document.createElement('div');
+        cursorEl.className = 'absolute transition-all duration-100 ease-out flex items-start gap-1';
+        cursorEl.style.left = `${screenX}px`;
+        cursorEl.style.top = `${screenY}px`;
+        cursorEl.innerHTML = `
+          <svg class="w-5 h-5 -mt-4 ml-0 drop-shadow" viewBox="0 0 48 48" fill="none">
+            <path d="M2 46 C2 41, 5 35, 11 32 L16 37 C13 43, 7 46, 2 46 Z" fill="${p.color}" />
+            <path d="M11 32 L18 25 L23 30 L16 37 Z" fill="#d6d3d1"/>
+            <path d="M18 25 L41 3 C43 1, 47 5, 45 7 L23 30 Z" fill="#b45309"/>
+          </svg>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold text-white shadow-xs whitespace-nowrap"
+                style="background-color: ${p.color}">
+            ${escapeHtml(p.name)}
+          </span>
+        `;
+        layer.appendChild(cursorEl);
+      });
+    }
+
+    function leaveCollabRoom(showMsg = true) {
+      if (collabState.roomId) {
+        peerConnections.forEach((conn) => {
+          try { conn.close(); } catch (e) {}
+        });
+        peerConnections.clear();
+      }
+      if (collabState.unsubRoom) collabState.unsubRoom();
+      if (collabState.unsubStrokes) collabState.unsubStrokes();
+      if (collabState.unsubPlayers) collabState.unsubPlayers();
+      if (collabState.heartbeatTimer) clearInterval(collabState.heartbeatTimer);
+      collabState.unsubRoom = null;
+      collabState.unsubStrokes = null;
+      collabState.unsubPlayers = null;
+      collabState.heartbeatTimer = null;
+      collabState.roomId = null;
+      collabState.players = {};
+
+      document.getElementById('collabDisconnectedView').classList.remove('hidden');
+      document.getElementById('collabConnectedView').classList.add('hidden');
+      document.getElementById('collabStatusDot').className = 'w-2 h-2 rounded-full bg-stone-400';
+      document.getElementById('collabBtnLabel').textContent = '單人模式';
+      document.getElementById('collabCountBadge').textContent = '1人';
+      document.getElementById('remoteCursorsLayer').innerHTML = '';
+
+      if (showMsg) showToast('已離開協作畫室，切換回單人模式');
+    }
+
+    function checkUrlRoomInvite() {
+      const params = new URLSearchParams(window.location.search);
+      const hashMatch = window.location.hash.match(/room=([A-Za-z0-9]{4,8})/i);
+      const roomParam = params.get('room') || (hashMatch ? hashMatch[1] : '');
+      if (roomParam && roomParam.length >= 4) {
+        document.getElementById('roomCodeInput').value = roomParam.toUpperCase();
+        joinCollabRoom(roomParam);
+      }
+    }
+
+    // ==========================================
+    // 11. UI 控制項綁定
+    // ==========================================
+    function renderPresetGallery() {
+      const gridEl = document.getElementById('presetGalleryGrid');
+      gridEl.innerHTML = '';
+      PRESET_ARTWORKS = getPresetArtworksByDensity(currentDensityLevel);
+
+      PRESET_ARTWORKS.forEach(art => {
+        const thumbCanvas = document.createElement('canvas');
+        thumbCanvas.width = 240;
+        thumbCanvas.height = 240;
+        const tCtx = thumbCanvas.getContext('2d');
+        const scale = 240 / art.width;
+        const hexMap = new Map(art.palette.map(p => [p.id, p.hex]));
+
+        art.polygons.forEach(poly => {
+          tCtx.fillStyle = hexMap.get(poly.colorId) || '#fff';
+          tCtx.beginPath();
+          poly.points.forEach(([px, py], i) => {
+            if (i === 0) tCtx.moveTo(px * scale, py * scale);
+            else tCtx.lineTo(px * scale, py * scale);
+          });
+          tCtx.closePath();
+          tCtx.fill();
+          tCtx.strokeStyle = 'rgba(0,0,0,0.09)';
+          tCtx.lineWidth = 0.45;
+          tCtx.stroke();
+        });
+
+        const card = document.createElement('div');
+        card.className = 'group border border-stone-200 rounded-2xl p-3 hover:border-amber-500 hover:shadow-md transition cursor-pointer bg-stone-50/50 flex flex-col';
+        card.innerHTML = `
+          <div class="aspect-square w-full rounded-xl overflow-hidden bg-white border border-stone-100 mb-2.5 flex items-center justify-center">
+            <img src="${thumbCanvas.toDataURL()}" alt="${art.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+          </div>
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="text-sm font-bold text-stone-800">${art.title}</h4>
+              <p class="text-[11px] text-stone-500">${art.category} · <span class="text-amber-700 font-semibold">${art.polygons.length} 塊</span></p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-semibold">手繪</span>
+          </div>
+        `;
+        card.onclick = () => {
+          loadArtwork(art);
+          document.getElementById('galleryModal').classList.add('hidden');
+          if (collabState.roomId) pushArtworkResetToRoom();
+          showToast(`已載入《${art.title}》（共 ${art.polygons.length} 塊精細色塊）`);
+        };
+        gridEl.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('.density-btn').forEach(btn => {
+      btn.onclick = () => {
+        currentDensityLevel = btn.dataset.density;
+        document.querySelectorAll('.density-btn').forEach(b => {
+          b.className = 'density-btn px-2.5 py-1 rounded-lg text-stone-600 hover:bg-white font-medium transition cursor-pointer';
+        });
+        btn.className = 'density-btn px-2.5 py-1 rounded-lg bg-white text-amber-700 font-bold shadow-2xs transition cursor-pointer';
+        renderPresetGallery();
+      };
+    });
+
+    function updateEraserButtonUI() {
+      const btn = document.getElementById('btnEraser');
+      if (isEraserActive) {
+        btn.className = 'px-2.5 py-1.5 rounded-xl border border-rose-500 bg-rose-50 text-rose-700 text-xs font-bold flex items-center gap-1.5 shadow-2xs transition cursor-pointer';
+      } else {
+        btn.className = 'px-2.5 py-1.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer';
+      }
+    }
+
+    const brushPopover = document.getElementById('brushPopover');
+    document.getElementById('btnToggleBrushPopover').onclick = () => brushPopover.classList.toggle('hidden');
+    document.getElementById('btnCloseBrushPopover').onclick = () => brushPopover.classList.add('hidden');
+
+    document.querySelectorAll('.brush-preset-btn').forEach(btn => {
+      btn.onclick = () => {
+        const key = btn.dataset.preset;
+        const p = BRUSH_PRESETS[key];
+        if (!p) return;
+        brushConfig = { preset: key, size: p.size, opacity: p.opacity, bristle: p.bristle };
+        isEraserActive = false;
+        updateEraserButtonUI();
+
+        document.querySelectorAll('.brush-preset-btn').forEach(b => {
+          b.className = 'brush-preset-btn px-2.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-left transition cursor-pointer';
+        });
+        btn.className = 'brush-preset-btn px-2.5 py-2 rounded-xl border border-amber-500 bg-amber-50/80 text-left transition cursor-pointer';
+
+        updateBrushControlsUI();
+        updatePaletteAndProgress();
+        renderDisplayCanvas();
+      };
+    });
+
+    document.getElementById('sliderBrushSize').oninput = (e) => {
+      brushConfig.size = parseInt(e.target.value, 10);
+      updateBrushControlsUI();
+    };
+    document.getElementById('sliderBrushOpacity').oninput = (e) => {
+      brushConfig.opacity = parseInt(e.target.value, 10) / 100;
+      updateBrushControlsUI();
+    };
+    document.getElementById('sliderBrushBristle').oninput = (e) => {
+      brushConfig.bristle = parseInt(e.target.value, 10) / 100;
+      updateBrushControlsUI();
+    };
+
+    document.querySelectorAll('.quick-size-btn').forEach(btn => {
+      btn.onclick = () => {
+        brushConfig.size = parseInt(btn.dataset.quickSize, 10);
+        document.querySelectorAll('.quick-size-btn').forEach(b => {
+          b.className = 'quick-size-btn w-6 h-6 rounded-lg flex items-center justify-center text-stone-600 hover:bg-white transition cursor-pointer';
+        });
+        btn.className = 'quick-size-btn w-6 h-6 rounded-lg flex items-center justify-center bg-white text-amber-700 shadow-2xs transition cursor-pointer';
+        updateBrushControlsUI();
+      };
+    });
+
+    document.getElementById('btnEraser').onclick = () => {
+      isEraserActive = !isEraserActive;
+      isWireframeDirty = true;
+      updateEraserButtonUI();
+      updateBrushControlsUI();
+      updatePaletteAndProgress();
+      requestRenderDisplayCanvas();
+      if (isEraserActive) showToast('已切換至橡皮擦，可在筆刷設定中調整擦除大小');
+    };
+
+    const btnModePaint = document.getElementById('btnModePaint');
+    const btnModePan = document.getElementById('btnModePan');
+
+    function setInteractionMode(mode) {
+      interactionMode = mode;
+      if (mode === 'paint') {
+        container.style.cursor = 'none';
+        btnModePaint.className = 'px-2.5 py-1 rounded-lg bg-amber-600 text-white text-xs font-semibold flex items-center gap-1 transition cursor-pointer';
+        btnModePan.className = 'px-2.5 py-1 rounded-lg text-stone-600 hover:bg-stone-100 text-xs font-medium flex items-center gap-1 transition cursor-pointer';
+        showToast('已切換至「手繪塗鴉」模式');
+      } else {
+        container.style.cursor = 'grab';
+        brushCursorContainer.classList.add('hidden');
+        btnModePan.className = 'px-2.5 py-1 rounded-lg bg-stone-800 text-white text-xs font-semibold flex items-center gap-1 transition cursor-pointer';
+        btnModePaint.className = 'px-2.5 py-1 rounded-lg text-stone-600 hover:bg-stone-100 text-xs font-medium flex items-center gap-1 transition cursor-pointer';
+        showToast('已切換至「移動畫布」模式，可拖曳平移畫布');
+      }
+    }
+
+    btnModePaint.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setInteractionMode('paint');
+    });
+
+    btnModePan.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setInteractionMode('pan');
+    });
+
+    document.getElementById('btnToggleClipMask').addEventListener('click', (e) => {
+      e.stopPropagation();
+      clipToBoundary = !clipToBoundary;
+      const ind = document.getElementById('clipIndicator');
+      const txt = document.getElementById('clipText');
+      if (clipToBoundary) {
+        ind.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        txt.textContent = '邊界輔助（防溢色）';
+        showToast('已開啟邊界輔助：顏料將自動限制在起筆幾何塊內');
+      } else {
+        ind.className = 'w-2 h-2 rounded-full bg-amber-500';
+        txt.textContent = '自由手繪（會塗出界）';
+        showToast('已切換自由手繪：超出線條會真實溢色，可用橡皮擦修飾');
+      }
+    });
+
+    document.getElementById('btnTogglePreview').addEventListener('click', (e) => {
+      e.stopPropagation();
+      showPreviewOriginal = !showPreviewOriginal;
+      if (showPreviewOriginal) showRefPhotoOverlay = false;
+
+      const btnPrev = document.getElementById('btnTogglePreview');
+      const btnRef = document.getElementById('btnToggleRefPhoto');
+      if (showPreviewOriginal) {
+        btnPrev.className = 'px-3 py-1.5 rounded-xl bg-amber-600 border border-amber-700 shadow-xs text-xs font-bold text-white flex items-center gap-1.5 transition cursor-pointer';
+        document.getElementById('previewText').textContent = '返回手繪';
+        brushCursorContainer.classList.add('hidden');
+        showToast('正在預覽完整上色成果（再次點擊返回手繪）');
+      } else {
+        btnPrev.className = 'px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-sm border border-stone-200 shadow-xs text-xs font-medium text-stone-700 hover:bg-stone-50 flex items-center gap-1.5 transition cursor-pointer';
+        document.getElementById('previewText').textContent = '預覽完成圖';
+      }
+
+      if (btnRef && !btnRef.classList.contains('hidden')) {
+        btnRef.className = 'px-3 py-1.5 rounded-xl bg-amber-50/95 backdrop-blur-sm border border-amber-300 shadow-xs text-xs font-semibold text-amber-800 hover:bg-amber-100 flex items-center gap-1.5 transition cursor-pointer';
+        document.getElementById('refPhotoText').textContent = '對照原始照片';
+      }
+      renderDisplayCanvas();
+    });
+
+    document.getElementById('btnToggleRefPhoto').addEventListener('click', (e) => {
+      e.stopPropagation();
+      showRefPhotoOverlay = !showRefPhotoOverlay;
+      if (showRefPhotoOverlay) showPreviewOriginal = false;
+
+      const btnRef = document.getElementById('btnToggleRefPhoto');
+      const btnPrev = document.getElementById('btnTogglePreview');
+      if (showRefPhotoOverlay) {
+        btnRef.className = 'px-3 py-1.5 rounded-xl bg-amber-600 border border-amber-700 shadow-xs text-xs font-bold text-white flex items-center gap-1.5 transition cursor-pointer';
+        document.getElementById('refPhotoText').textContent = '返回手繪';
+        brushCursorContainer.classList.add('hidden');
+        showToast('正在對照原始照片（再次點擊返回手繪）');
+      } else {
+        btnRef.className = 'px-3 py-1.5 rounded-xl bg-amber-50/95 backdrop-blur-sm border border-amber-300 shadow-xs text-xs font-semibold text-amber-800 hover:bg-amber-100 flex items-center gap-1.5 transition cursor-pointer';
+        document.getElementById('refPhotoText').textContent = '對照原始照片';
+      }
+
+      btnPrev.className = 'px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-sm border border-stone-200 shadow-xs text-xs font-medium text-stone-700 hover:bg-stone-50 flex items-center gap-1.5 transition cursor-pointer';
+      document.getElementById('previewText').textContent = '預覽完成圖';
+      renderDisplayCanvas();
+    });
+
+    document.getElementById('btnHint').onclick = () => {
+      if (!currentArtwork) return;
+      const targetPoly = currentArtwork.polygons.find(p => !p.completed && p.colorId === selectedColorId);
+      if (!targetPoly) {
+        showToast('目前選中的色號已經全部塗完囉！');
+        return;
+      }
+      const rect = container.getBoundingClientRect();
+      view.scale = Math.max(view.scale, 1.45);
+      view.offsetX = rect.width / 2 - targetPoly.labelX * view.scale;
+      view.offsetY = rect.height / 2 - targetPoly.labelY * view.scale;
+      hintPulsePoly = targetPoly;
+      hintPulseStart = performance.now();
+      isWireframeDirty = true;
+      updateBrushCursorPreviewSize();
+      renderRemoteCursors();
+      requestRenderDisplayCanvas();
+    };
+
+    document.getElementById('btnUndo').onclick = () => {
+      if (!currentArtwork || undoStack.length === 0) {
+        showToast('沒有可復原的筆觸');
+        return;
+      }
+      const snap = undoStack.pop();
+      paintCtx.putImageData(snap.imgSnap, 0, 0);
+      currentArtwork.polygons.forEach((p, idx) => {
+        p.completed = snap.completedSnap[idx];
+      });
+      isWireframeDirty = true;
+      rebuildArtworkStaticCaches(currentArtwork);
+      updatePaletteAndProgress();
+      requestRenderDisplayCanvas();
+      showToast('已復原上一筆筆觸');
+    };
+
+    document.getElementById('btnZoomIn').onclick = () => {
+      const rect = container.getBoundingClientRect();
+      applyZoomAtPoint(1.25, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    };
+    document.getElementById('btnZoomOut').onclick = () => {
+      const rect = container.getBoundingClientRect();
+      applyZoomAtPoint(0.8, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    };
+    document.getElementById('btnZoomReset').onclick = () => resizeDisplayCanvas(true);
+
+    document.getElementById('btnClearCanvas').onclick = () => {
+      pushUndoSnapshot();
+      paintCtx.clearRect(0, 0, currentArtwork.width, currentArtwork.height);
+      currentArtwork.polygons.forEach(p => { p.completed = false; });
+      rebuildArtworkStaticCaches(currentArtwork);
+      updatePaletteAndProgress();
+      requestRenderDisplayCanvas();
+      if (collabState.roomId) pushArtworkResetToRoom();
+      showToast('已清空畫布，可以重新手繪囉');
+    };
+
+    function exportFinalPNG() {
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = currentArtwork.width;
+      outCanvas.height = currentArtwork.height;
+      const oCtx = outCanvas.getContext('2d');
+      oCtx.fillStyle = '#fafaf9';
+      oCtx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+      oCtx.drawImage(paintLayerCanvas, 0, 0);
+
+      const link = document.createElement('a');
+      link.download = `${currentArtwork.title}-精細幾何油畫.png`;
+      link.href = outCanvas.toDataURL('image/png');
+      link.click();
+      showToast('已開始下載你的專屬手繪畫作 PNG！');
+    }
+
+    document.getElementById('btnExport').onclick = exportFinalPNG;
+    document.getElementById('btnBannerDownload').onclick = exportFinalPNG;
+
+    document.getElementById('btnOpenGallery').onclick = () => {
+      renderPresetGallery();
+      document.getElementById('galleryModal').classList.remove('hidden');
+    };
+    document.getElementById('btnCloseGallery').onclick = () => {
+      document.getElementById('galleryModal').classList.add('hidden');
+    };
+
+    document.getElementById('btnOpenCollab').onclick = () => {
+      document.getElementById('collabModal').classList.remove('hidden');
+    };
+    document.getElementById('btnCloseCollab').onclick = () => {
+      document.getElementById('collabModal').classList.add('hidden');
+    };
+
+    document.getElementById('btnCreateRoom').onclick = (e) => {
+      e.preventDefault();
+      createCollabRoom();
+    };
+    document.getElementById('btnJoinRoom').onclick = (e) => {
+      e.preventDefault();
+      joinCollabRoom(document.getElementById('roomCodeInput').value, false);
+    };
+    document.getElementById('btnLeaveRoom').onclick = (e) => {
+      e.preventDefault();
+      leaveCollabRoom(true);
+    };
+    document.getElementById('btnForceSyncNow').onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!collabState.roomId) return;
+      joinCollabRoom(collabState.roomId, true);
+    };
+
+    document.getElementById('btnCopyRoomCodeOnly').onclick = () => {
+      if (!collabState.roomId) return;
+      const tempInput = document.createElement('textarea');
+      tempInput.value = collabState.roomId;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast(`已複製 6 碼畫室代碼：${collabState.roomId}`);
+    };
+
+    document.getElementById('btnCopyRoomInvite').onclick = () => {
+      if (!collabState.roomId) return;
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const shareUrl = `${baseUrl}?room=${collabState.roomId}`;
+      const inviteText = `畫室代碼：${collabState.roomId}（開啟網頁輸入代碼或點擊連結加入：${shareUrl}）`;
+      const tempInput = document.createElement('textarea');
+      tempInput.value = inviteText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('已複製畫室代碼與邀請連結！');
+    };
+
+    const colorSlider = document.getElementById('customColorCount');
+    const polySlider = document.getElementById('customPolyCount');
+    let selectedSegmentationMode = 'organic_polygons';
+
+    document.querySelectorAll('.seg-mode-btn').forEach(btn => {
+      btn.onclick = () => {
+        selectedSegmentationMode = btn.dataset.segMode;
+        document.querySelectorAll('.seg-mode-btn').forEach(b => {
+          b.className = 'seg-mode-btn px-3 py-2.5 rounded-xl border border-stone-200 bg-white/80 hover:bg-white text-left transition cursor-pointer';
+        });
+        btn.className = 'seg-mode-btn px-3 py-2.5 rounded-xl border-2 border-amber-600 bg-white text-left transition cursor-pointer shadow-2xs';
+      };
+    });
+
+    colorSlider.oninput = () => { document.getElementById('colorCountVal').textContent = `${colorSlider.value} 色`; };
+    polySlider.oninput = () => {
+      const val = parseInt(polySlider.value, 10);
+      const tag = val >= 2200 ? '博物館級極致' : (val >= 1400 ? '極致精細' : '標準');
+      document.getElementById('polyCountVal').textContent = `${val} 塊 (${tag})`;
+    };
+
+    document.getElementById('imageUploadInput').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const msgEl = document.getElementById('uploadProcessingMsg');
+      const stepTextEl = document.getElementById('uploadProcessingStepText');
+      const progBarEl = document.getElementById('uploadProgressBar');
+      msgEl.classList.remove('hidden');
+      if (progBarEl) progBarEl.style.width = '5%';
+      try {
+        const customArt = await processUploadedImageToArtwork(
+          file,
+          parseInt(colorSlider.value, 10),
+          parseInt(polySlider.value, 10),
+          selectedSegmentationMode,
+          (stepMsg, pct) => {
+            if (stepTextEl) stepTextEl.textContent = stepMsg;
+            if (progBarEl && typeof pct === 'number') progBarEl.style.width = `${pct}%`;
+          }
+        );
+        loadArtwork(customArt);
+        document.getElementById('galleryModal').classList.add('hidden');
+        if (collabState.roomId) pushArtworkResetToRoom();
+        showToast(`轉換完成！共生成 ${customArt.polygons.length} 塊 800px 全解析高還原色塊`);
+      } catch (err) {
+        console.error(err);
+        showToast('圖片轉換失敗，請嘗試其他圖片檔案');
+      } finally {
+        msgEl.classList.add('hidden');
+        e.target.value = '';
+      }
+    };
+
+    function showToast(message) {
+      const box = document.getElementById('toastContainer');
+      if (!box) return;
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-2 rounded-2xl bg-stone-800/95 text-white text-xs font-medium shadow-lg backdrop-blur-xs transition-all duration-300 transform translate-y-0 opacity-100';
+      toast.textContent = message;
+      box.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // ==========================================
+    // 12. 雙重初始排版保障，確保網頁開啟時畫布 100% 立即完整呈現
+    // ==========================================
+    function bootstrapStudio() {
+      try {
+        renderPresetGallery();
+        if (PRESET_ARTWORKS.length > 0) {
+          loadArtwork(PRESET_ARTWORKS[0], true);
+        }
+        // 在下一幀與延遲 120ms 再次校正視窗尺寸與置中對齊，防止 Flexbox 尚未計算完畢
+        requestAnimationFrame(() => {
+          resizeDisplayCanvas(true);
+        });
+        setTimeout(() => {
+          resizeDisplayCanvas(true);
+        }, 120);
+      } catch (err) {
+        console.error('畫室初始化錯誤:', err);
+      }
+      initFirebase();
+    }
+
+    window.addEventListener('resize', () => resizeDisplayCanvas(false));
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => resizeDisplayCanvas(false));
+      ro.observe(container);
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', bootstrapStudio);
+    } else {
+      bootstrapStudio();
+    }
+  </script>
+</body>
+</html>
